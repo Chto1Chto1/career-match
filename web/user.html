@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Подбор профессии: CareerMatch</title>
+  <meta name="description" content="Анкета, рейтинг профессий с объяснением и советы.">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/core/utils.js" defer></script>
+  <script src="js/core/data.js" defer></script>
+  <script src="js/core/conditions.js" defer></script>
+  <script src="js/core/knowledge-base.js" defer></script>
+  <script src="js/core/inference.js" defer></script>
+  <script src="js/core/analysis.js" defer></script>
+  <script src="js/core/storage.js" defer></script>
+  <script src="js/core/export.js" defer></script>
+  <script src="js/ui/shared.js" defer></script>
+  <script src="js/ui/user-page.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>CareerMatch</a>
+    <nav class="site-nav" aria-label="Разделы">
+      <a href="index.html">Главная</a>
+      <a href="user.html" aria-current="page">Подбор профессии</a>
+      <a href="editor.html">Редактор базы знаний</a>
+    </nav>
+  </header>
+
+  <main id="page">
+      <section class="card">
+        <h1>Подбор профессии</h1>
+        <p class="lead">Заполните анкету. Система сравнит ваши навыки с требованиями профессий, применит правила базы знаний и объяснит каждый результат.</p>
+        <div class="btns mb"><span class="muted">Заполнить примером:</span>
+          <button type="button" class="small" data-action="preset" data-user-index="0">Иван, опыт 5 лет</button>
+          <button type="button" class="small" data-action="preset" data-user-index="1">Анна, без опыта</button>
+          <button type="button" class="small" data-action="clear">Очистить</button></div>
+        <form id="u-form" novalidate autocomplete="off">
+          <div class="row">
+            <div class="f"><label for="u-email">Email</label><input id="u-email" aria-describedby="e-email" type="email" placeholder="name@mail.ru"><span class="err" id="e-email"></span></div>
+            <div class="f"><label for="u-exp">Опыт работы, лет</label><input id="u-exp" aria-describedby="e-exp_years" type="number" min="0" max="60" step="1" inputmode="numeric"><span class="err" id="e-exp_years"></span></div>
+            <div class="f"><label for="u-edu">Образование</label>
+              <select id="u-edu" aria-describedby="e-edu_level"><option value="school">Школа</option><option value="college">Колледж</option><option value="bachelor" selected>Бакалавриат</option><option value="master">Магистратура</option><option value="phd">Аспирантура</option></select><span class="err" id="e-edu_level"></span></div>
+            <div class="f"><label for="u-sal">Желаемая зарплата от, ₽</label><input id="u-sal" aria-describedby="e-sal_min" type="number" min="0" step="1000" inputmode="numeric" placeholder="необязательно"><span class="err" id="e-sal_min"></span></div>
+          </div>
+          <div class="f mt"><label for="u-skill-in">Навыки</label>
+            <div class="chips" id="u-chips"><input id="u-skill-in" type="text" placeholder="Начните вводить: Python, SQL, Общение..." aria-describedby="u-skill-hint"></div>
+            <span class="hint" id="u-skill-hint">Enter или запятая добавляют навык. Можно писать синонимами: «Питон», «Postgres», «Общение».</span>
+            <div class="sugg" id="u-sugg" aria-live="polite"></div>
+          </div>
+          <div class="btns mt"><button class="primary" type="submit">Подобрать профессии</button><span class="muted" id="u-status" aria-live="polite"></span></div>
+        </form>
+      </section>
+
+      <section class="card" id="u-result" hidden>
+        <h2>Результат</h2>
+        <div id="u-best" aria-live="polite"></div>
+        <div id="u-advice"></div>
+        <h3>Все профессии</h3>
+        <div id="u-list"></div>
+        <div class="btns mt"><button type="button" data-action="save">Сохранить в журнал</button><span class="muted" id="u-saved"></span></div>
+      </section>
+
+      <section class="card">
+        <h2>Журнал подборов</h2>
+        <p class="muted">Каждый сохранённый подбор соответствует строкам таблицы RECOMMENDATIONS. Журнал хранится в этом браузере.</p>
+        <div id="u-journal"></div>
+      </section>
+  </main>
+</body>
+</html>

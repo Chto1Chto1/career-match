@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareerMatch: система подбора профессий</title>
+  <meta name="description" content="Экспертная система подбора профессий: интерфейс пользователя и интеллектуальный редактор базы знаний.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>CareerMatch</a>
+    <nav class="site-nav" aria-label="Разделы">
+      <a href="index.html" aria-current="page">Главная</a>
+      <a href="user.html">Подбор профессии</a>
+      <a href="editor.html">Редактор базы знаний</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card">
+      <h1>Система подбора профессий</h1>
+      <p class="lead">Экспертная система сравнивает навыки человека с требованиями профессий, применяет правила базы знаний «ЕСЛИ → ТО» и объясняет каждый вывод.</p>
+    </section>
+
+    <div class="cards">
+      <a class="card" href="user.html">
+        <h2>Интерфейс пользователя</h2>
+        <p>Анкета с проверкой ввода и подсказками навыков, рейтинг профессий с объяснением «Почему так?», советы «что можно улучшить» и журнал подборов.</p>
+        <span class="muted">Для человека, который выбирает профессию →</span>
+      </a>
+      <a class="card" href="editor.html">
+        <h2>Интеллектуальный редактор базы знаний</h2>
+        <p>Конструктор правил с проверкой до сохранения: невыполнимые условия, дубли, избыточность, конфликты и оценка влияния на результаты подбора.</p>
+        <span class="muted">Для эксперта, который наполняет базу знаний →</span>
+      </a>
+    </div>
+  </main>
+
+  <footer class="site">Изменения базы знаний и журнал подборов хранятся в этом браузере.</footer>
+</body>
+</html>
