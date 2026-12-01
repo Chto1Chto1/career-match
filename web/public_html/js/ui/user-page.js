@@ -30,7 +30,8 @@
         form: qs('#u-form', root), skillInput: qs('#u-skill-in', root), chips: qs('#u-chips', root),
         suggestions: qs('#u-sugg', root), status: qs('#u-status', root), result: qs('#u-result', root),
         best: qs('#u-best', root), advice: qs('#u-advice', root), list: qs('#u-list', root),
-        saved: qs('#u-saved', root), journal: qs('#u-journal', root), load: qs('#u-load', root)
+        saved: qs('#u-saved', root), journal: qs('#u-journal', root), load: qs('#u-load', root),
+        professions: qs('#u-profs', root), professionsTitle: qs('#u-profs-title', root)
       };
     }
 
@@ -71,7 +72,24 @@
       });
 
       this.renderChips();
+      this.renderProfessions();
       this.renderJournal();
+    }
+
+    /** Список профессий из таблицы PROFESSIONS, сгруппированный по сферам. */
+    renderProfessions() {
+      const { categories } = CM.config;
+      const groups = new Map();
+      for (const profession of this.kb.professions) {
+        const sphere = categories[profession.category] ?? profession.category ?? 'Другое';
+        if (!groups.has(sphere)) groups.set(sphere, []);
+        groups.get(sphere).push(profession);
+      }
+      this.el.professionsTitle.textContent = `Какие профессии подбирает система: ${this.kb.professions.length} в ${groups.size} сферах`;
+      this.el.professions.innerHTML = [...groups].map(([sphere, list]) => `<div class="sphere"><b>${escapeHtml(sphere)}</b><ul class="tight">`
+        + list.map((p) => `<li>${escapeHtml(p.title)}${p.descr ? `: ${escapeHtml(p.descr.charAt(0).toLowerCase() + p.descr.slice(1))}` : ''}`
+          + `${p.avg_sal ? `, в среднем ${formatMoney(p.avg_sal)}` : ''}</li>`).join('')
+        + '</ul></div>').join('');
     }
 
     // ---------- анкета ----------

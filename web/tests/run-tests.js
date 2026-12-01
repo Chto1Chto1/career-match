@@ -72,7 +72,7 @@ test('Анна: Junior 100, Data Analyst 98,3333', () => {
 test('5000 случайных анкет совпадают с 2_knowledge_base.js', () => {
   let seed = 42;
   const random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-  const spellings = kb.skillTerms().map((t) => t.term).concat(['Figma', 'Kotlin', '']);
+  const spellings = kb.skillTerms().map((t) => t.term).concat(['Tableau', 'Kotlin', '']);
   const levels = kb.educationCodes();
   for (let i = 0; i < 5000; i += 1) {
     const skills = spellings.filter(() => random() < 0.25).join(random() < 0.5 ? ', ' : '; ');
@@ -106,9 +106,10 @@ test('исходная база: ошибок и замечаний нет', () 
   const serious = analyzer.audit().filter((f) => f.level !== 'info');
   assert.deepEqual(serious, []);
 });
-test('исходная база: справка о конфликте K4 и K5', () => {
+test('исходная база: только справки о конфликтах K4-K5 и K7-K8', () => {
   const info = analyzer.audit().filter((f) => f.level === 'info').map((f) => f.ref).sort();
-  assert.deepEqual(info, ['K4', 'K5']);
+  assert.deepEqual(info, ['K4', 'K5', 'K7', 'K8']);
+  assert.equal(analyzer.audit().filter((f) => f.level !== 'info').length, 0);
 });
 test('невыполнимое условие по опыту', () => expectIssue(draft('exp_years < 1 AND exp_years >= 3', 'recommend', 'Python Developer'), 'error', 'никогда не выполнится'));
 test('опыт вне диапазона 0..60', () => expectIssue(draft('exp_years >= 70', 'recommend', 'QA Engineer'), 'error', 'никогда не выполнится'));
@@ -141,9 +142,9 @@ test('поправки: вне диапазона, ноль, повтор C1', (
 });
 test('навыки: дубль по написанию, чужой синоним, разделитель', () => {
   assert.ok(analyzer.analyzeSkill('python', []).some((i) => i.level === 'error'));
-  assert.ok(analyzer.analyzeSkill('Figma', ['JS']).some((i) => i.message.includes('JavaScript')));
+  assert.ok(analyzer.analyzeSkill('Tableau', ['JS']).some((i) => i.message.includes('JavaScript')));
   assert.ok(analyzer.analyzeSkill('C, C++', []).some((i) => i.level === 'error'));
-  assert.deepEqual(analyzer.analyzeSkill('Figma', ['Фигма']).filter((i) => i.level === 'error'), []);
+  assert.deepEqual(analyzer.analyzeSkill('Tableau', ['Табло']).filter((i) => i.level === 'error'), []);
 });
 test('оценка влияния: правило исключает Python Developer у Ивана', () => {
   const after = kb.clone().upsertRule(draft('has_skill = Git', 'exclude', 'Python Developer', 30));
@@ -156,9 +157,9 @@ test('оценка влияния: синоним Python только «Пито
   assert.ok(changes.some((c) => c.who === 'ivan@mail.ru' && c.title === 'Python Developer' && c.after.status === 'не подходит'));
 });
 test('черновик не меняет исходную базу', () => {
-  kb.clone().removeRule(1).upsertSkill('Figma', []);
-  assert.equal(kb.rules.length, 6);
-  assert.equal(kb.skills.length, 14);
+  kb.clone().removeRule(1).upsertSkill('Tableau', []);
+  assert.equal(kb.rules.length, 12);
+  assert.equal(kb.skills.length, 27);
 });
 
 // ---------------------------------------------------------------------

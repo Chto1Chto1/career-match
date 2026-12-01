@@ -225,7 +225,8 @@ INSERT INTO EXPERTS (exp_id, name, role, email) VALUES
 
 INSERT INTO USERS (usr_id, email, pass_hash, status) VALUES
  (1, 'ivan@mail.ru', '$2b$10$demoHashDemoHashDemoHashDemoHashDemoHashDemoHashDe', 'active'),
- (2, 'anna@mail.ru', '$2b$10$demoHashDemoHashDemoHashDemoHashDemoHashDemoHashDe', 'active');
+ (2, 'anna@mail.ru', '$2b$10$demoHashDemoHashDemoHashDemoHashDemoHashDemoHashDe', 'active'),
+ (3, 'olga@mail.ru', '$2b$10$demoHashDemoHashDemoHashDemoHashDemoHashDemoHashDe', 'active');
 
 INSERT INTO PROFILES (prfl_id, usr_id, exp_years, edu_level, raw_input, skills, interests) VALUES
  (1, 1, 5, 'master',
@@ -233,11 +234,15 @@ INSERT INTO PROFILES (prfl_id, usr_id, exp_years, edu_level, raw_input, skills, 
   'Python3, Django, Postgres, SQL, Git, Общение', 'ML, финтех'),
  (2, 2, 0, 'bachelor',
   'Выпускница, курсовые работы на Python и SQL, интерес к аналитике данных',
-  'python, SQL, Git, Excel, Statistics, Teamwork, Figma', 'аналитика, BI');
+  'python, SQL, Git, Excel, Statistics, Teamwork, Tableau', 'аналитика, BI'),
+ (3, 3, 2, 'college',
+  'Бухгалтер на производстве 2 года: первичка, 1С, расчёт налогов',
+  'Бухучет, 1С, Налоги, Эксель, Общение, Переговоры', 'финансы, учёт');
 
 INSERT INTO GOALS (goal_id, usr_id, sal_min, sal_max, w_format, w_hours, location) VALUES
  (1, 1, 150000.00, 250000.00, 'remote', 'full', 'Москва'),
- (2, 2,  80000.00, 130000.00, 'hybrid', 'full', 'Новосибирск');
+ (2, 2,  80000.00, 130000.00, 'hybrid', 'full', 'Новосибирск'),
+ (3, 3,  70000.00, 100000.00, 'office', 'full', 'Красноярск');
 
 INSERT INTO SKILLS (skl_id, name, type, aliases) VALUES
  (1,  'Python',        'hard', 'Питон, Python3, Py'),
@@ -253,7 +258,20 @@ INSERT INTO SKILLS (skl_id, name, type, aliases) VALUES
  (11, 'Statistics',    'hard', 'Статистика'),
  (12, 'Testing',       'hard', 'Тестирование, QA'),
  (13, 'Communication', 'soft', 'Общение, Коммуникабельность'),
- (14, 'Teamwork',      'soft', 'Командная работа, Работа в команде');
+ (14, 'Teamwork',      'soft', 'Командная работа, Работа в команде'),
+ (15, '1C',            'hard', '1С, 1С:Бухгалтерия, 1С Бухгалтерия'),
+ (16, 'Accounting',    'hard', 'Бухучёт, Бухучет, Бухгалтерский учёт, Бухгалтерский учет'),
+ (17, 'Taxation',      'hard', 'Налоги, Налогообложение'),
+ (18, 'SMM',           'hard', 'Соцсети, Социальные сети'),
+ (19, 'Copywriting',   'hard', 'Копирайтинг, Тексты'),
+ (20, 'Web Analytics', 'hard', 'Веб-аналитика, Яндекс Метрика, Google Analytics'),
+ (21, 'Figma',         'hard', 'Фигма'),
+ (22, 'Photoshop',     'hard', 'Фотошоп, Adobe Photoshop'),
+ (23, 'Illustrator',   'hard', 'Иллюстратор, Adobe Illustrator'),
+ (24, 'Negotiation',   'soft', 'Переговоры, Ведение переговоров'),
+ (25, 'CRM',           'hard', 'amoCRM, Битрикс24'),
+ (26, 'Recruiting',    'hard', 'Рекрутинг, Подбор персонала'),
+ (27, 'Labor Law',     'hard', 'Трудовое право, ТК РФ');
 
 INSERT INTO PROFESSIONS (prof_id, title, category, descr, avg_sal, std_src, upd_by) VALUES
  (1, 'Python Developer',        'IT',         'Разработка серверной части на Python',        200000.00, 'hh.ru', 1),
@@ -261,7 +279,12 @@ INSERT INTO PROFESSIONS (prof_id, title, category, descr, avg_sal, std_src, upd_
  (3, 'Frontend Developer',      'IT',         'Разработка клиентской части веб-приложений',  180000.00, 'hh.ru', 1),
  (4, 'Project Manager',         'Management', 'Управление проектами и командой',             190000.00, 'hh.ru', 2),
  (5, 'QA Engineer',             'IT',         'Тестирование программного обеспечения',       120000.00, 'hh.ru', 1),
- (6, 'Junior Python Developer', 'IT',         'Начальная позиция в разработке на Python',     90000.00, 'hh.ru', 1);
+ (6, 'Junior Python Developer', 'IT',         'Начальная позиция в разработке на Python',     90000.00, 'hh.ru', 1),
+ (7, 'Accountant',              'Finance',    'Бухгалтерский и налоговый учёт, отчётность',   95000.00, 'hh.ru', 2),
+ (8, 'Marketing Specialist',    'Marketing',  'Продвижение товаров и услуг, реклама в интернете', 110000.00, 'hh.ru', 2),
+ (9, 'Graphic Designer',        'Design',     'Визуальный дизайн: макеты, логотипы, иллюстрации', 100000.00, 'hh.ru', 2),
+ (10, 'Sales Manager',          'Sales',      'Продажи и работа с клиентами',                 90000.00, 'hh.ru', 2),
+ (11, 'HR Manager',             'HR',         'Подбор и адаптация персонала',                 85000.00, 'hh.ru', 2);
 
 INSERT INTO REQUIREMENTS (prof_id, skl_id, weight, is_req, upd_by) VALUES
  (1, 1, 5, TRUE,  1), (1, 2, 4, FALSE, 1), (1, 3, 3, FALSE, 1),
@@ -271,7 +294,12 @@ INSERT INTO REQUIREMENTS (prof_id, skl_id, weight, is_req, upd_by) VALUES
  (3, 7, 5, TRUE,  1), (3, 8, 4, FALSE, 1), (3, 9, 4, TRUE,  1), (3, 5, 2, FALSE, 1),
  (4, 13, 5, TRUE, 2), (4, 14, 4, TRUE,  2), (4, 10, 2, FALSE, 2),
  (5, 12, 5, TRUE, 1), (5, 4, 2, FALSE, 1), (5, 1, 2, FALSE, 1), (5, 5, 1, FALSE, 1),
- (6, 1, 5, TRUE,  1), (6, 5, 2, FALSE, 1), (6, 4, 2, FALSE, 1);
+ (6, 1, 5, TRUE,  1), (6, 5, 2, FALSE, 1), (6, 4, 2, FALSE, 1),
+ (7, 16, 5, TRUE, 2), (7, 15, 5, TRUE,  2), (7, 17, 4, FALSE, 2), (7, 10, 3, FALSE, 2),
+ (8, 18, 5, TRUE, 2), (8, 19, 4, FALSE, 2), (8, 20, 4, FALSE, 2), (8, 10, 2, FALSE, 2), (8, 13, 2, FALSE, 2),
+ (9, 21, 5, TRUE, 2), (9, 22, 4, FALSE, 2), (9, 23, 3, FALSE, 2), (9, 9, 1, FALSE, 2),
+ (10, 13, 5, TRUE, 2), (10, 24, 5, TRUE, 2), (10, 25, 3, FALSE, 2), (10, 10, 2, FALSE, 2),
+ (11, 26, 5, TRUE, 2), (11, 13, 4, TRUE, 2), (11, 27, 3, FALSE, 2), (11, 10, 2, FALSE, 2);
 
 -- VALIDATIONS: формат проверок в поле `condition`
 --   REGEXP:<шаблон>    значение должно соответствовать регулярному выражению
@@ -287,7 +315,9 @@ INSERT INTO VALIDATIONS (field_name, `condition`, err_msg, upd_by) VALUES
 INSERT INTO COMPARISONS (rul_id, prof_id, cond_type, operator, value, action, upd_by) VALUES
  (1, 1, 'exp_years', '>=', '3', 'score += 5',  1),
  (2, 1, 'exp_years', '<',  '1', 'score -= 10', 1),
- (3, 6, 'exp_years', '>',  '2', 'score -= 30', 1);
+ (3, 6, 'exp_years', '>',  '2', 'score -= 30', 1),
+ (4, 10, 'exp_years', '>=', '2', 'score += 5', 2),
+ (5, 7,  'exp_years', '<',  '1', 'score -= 10', 2);
 
 -- KNOWLEDGE: правила «ЕСЛИ condition ТО conclusion»; priority разрешает конфликты
 INSERT INTO KNOWLEDGE (rul_id, name, `condition`, conclusion, priority, upd_by) VALUES
@@ -296,7 +326,13 @@ INSERT INTO KNOWLEDGE (rul_id, name, `condition`, conclusion, priority, upd_by) 
  (3, 'Слишком опытный для Junior',   'exp_years >= 3',                          'exclude: Junior Python Developer',   20, 1),
  (4, 'Python и SQL ведут в аналитику','has_skill = Python AND has_skill = SQL', 'recommend: Data Analyst',              8, 1),
  (5, 'Бэкенд-опыт - не аналитик',    'exp_years >= 3 AND has_skill = Django',   'exclude: Data Analyst',              12, 1),
- (6, 'Django ведёт в Python Developer','has_skill = Django',                    'recommend: Python Developer',         5, 1);
+ (6, 'Django ведёт в Python Developer','has_skill = Django',                    'recommend: Python Developer',         5, 1),
+ (7, 'Бухучёт и 1С ведут в бухгалтерию','has_skill = Accounting AND has_skill = 1C', 'recommend: Accountant',          10, 2),
+ (8, 'Бухгалтеру нужно профобразование','edu_level = school',                    'exclude: Accountant',                15, 2),
+ (9, 'SMM и тексты ведут в маркетинг', 'has_skill = SMM AND has_skill = Copywriting', 'recommend: Marketing Specialist', 10, 2),
+ (10, 'Figma и Photoshop ведут в дизайн','has_skill = Figma AND has_skill = Photoshop', 'recommend: Graphic Designer',   10, 2),
+ (11, 'Переговоры ведут в продажи',    'has_skill = Negotiation AND has_skill = Communication', 'recommend: Sales Manager', 8, 2),
+ (12, 'Рекрутинг ведёт в HR',          'has_skill = Recruiting',                 'recommend: HR Manager',              10, 2);
 
 INSERT INTO REPORTS (name, structure, disp_rules, upd_by) VALUES
  ('Отчёт по топ-10 профессиям',

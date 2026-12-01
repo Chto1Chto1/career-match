@@ -41,6 +41,48 @@
    "condition": "has_skill = Django",
    "conclusion": "recommend: Python Developer",
    "priority": 5
+  },
+  {
+   "rul_id": 7,
+   "name": "Бухучёт и 1С ведут в бухгалтерию",
+   "condition": "has_skill = Accounting AND has_skill = 1C",
+   "conclusion": "recommend: Accountant",
+   "priority": 10
+  },
+  {
+   "rul_id": 8,
+   "name": "Бухгалтеру нужно профобразование",
+   "condition": "edu_level = school",
+   "conclusion": "exclude: Accountant",
+   "priority": 15
+  },
+  {
+   "rul_id": 9,
+   "name": "SMM и тексты ведут в маркетинг",
+   "condition": "has_skill = SMM AND has_skill = Copywriting",
+   "conclusion": "recommend: Marketing Specialist",
+   "priority": 10
+  },
+  {
+   "rul_id": 10,
+   "name": "Figma и Photoshop ведут в дизайн",
+   "condition": "has_skill = Figma AND has_skill = Photoshop",
+   "conclusion": "recommend: Graphic Designer",
+   "priority": 10
+  },
+  {
+   "rul_id": 11,
+   "name": "Переговоры ведут в продажи",
+   "condition": "has_skill = Negotiation AND has_skill = Communication",
+   "conclusion": "recommend: Sales Manager",
+   "priority": 8
+  },
+  {
+   "rul_id": 12,
+   "name": "Рекрутинг ведёт в HR",
+   "condition": "has_skill = Recruiting",
+   "conclusion": "recommend: HR Manager",
+   "priority": 10
   }
  ],
  "comparisons": [
@@ -67,6 +109,22 @@
    "operator": ">",
    "value": "2",
    "action": "score -= 30"
+  },
+  {
+   "rul_id": 4,
+   "prof_id": 10,
+   "cond_type": "exp_years",
+   "operator": ">=",
+   "value": "2",
+   "action": "score += 5"
+  },
+  {
+   "rul_id": 5,
+   "prof_id": 7,
+   "cond_type": "exp_years",
+   "operator": "<",
+   "value": "1",
+   "action": "score -= 10"
   }
  ],
  "skills": [
@@ -153,38 +211,163 @@
    "name": "Teamwork",
    "type": "soft",
    "aliases": "Командная работа, Работа в команде"
+  },
+  {
+   "skl_id": 15,
+   "name": "1C",
+   "type": "hard",
+   "aliases": "1С, 1С:Бухгалтерия, 1С Бухгалтерия"
+  },
+  {
+   "skl_id": 16,
+   "name": "Accounting",
+   "type": "hard",
+   "aliases": "Бухучёт, Бухучет, Бухгалтерский учёт, Бухгалтерский учет"
+  },
+  {
+   "skl_id": 17,
+   "name": "Taxation",
+   "type": "hard",
+   "aliases": "Налоги, Налогообложение"
+  },
+  {
+   "skl_id": 18,
+   "name": "SMM",
+   "type": "hard",
+   "aliases": "Соцсети, Социальные сети"
+  },
+  {
+   "skl_id": 19,
+   "name": "Copywriting",
+   "type": "hard",
+   "aliases": "Копирайтинг, Тексты"
+  },
+  {
+   "skl_id": 20,
+   "name": "Web Analytics",
+   "type": "hard",
+   "aliases": "Веб-аналитика, Яндекс Метрика, Google Analytics"
+  },
+  {
+   "skl_id": 21,
+   "name": "Figma",
+   "type": "hard",
+   "aliases": "Фигма"
+  },
+  {
+   "skl_id": 22,
+   "name": "Photoshop",
+   "type": "hard",
+   "aliases": "Фотошоп, Adobe Photoshop"
+  },
+  {
+   "skl_id": 23,
+   "name": "Illustrator",
+   "type": "hard",
+   "aliases": "Иллюстратор, Adobe Illustrator"
+  },
+  {
+   "skl_id": 24,
+   "name": "Negotiation",
+   "type": "soft",
+   "aliases": "Переговоры, Ведение переговоров"
+  },
+  {
+   "skl_id": 25,
+   "name": "CRM",
+   "type": "hard",
+   "aliases": "amoCRM, Битрикс24"
+  },
+  {
+   "skl_id": 26,
+   "name": "Recruiting",
+   "type": "hard",
+   "aliases": "Рекрутинг, Подбор персонала"
+  },
+  {
+   "skl_id": 27,
+   "name": "Labor Law",
+   "type": "hard",
+   "aliases": "Трудовое право, ТК РФ"
   }
  ],
  "professions": [
   {
    "prof_id": 1,
    "title": "Python Developer",
+   "category": "IT",
+   "descr": "Разработка серверной части на Python",
    "avg_sal": 200000
   },
   {
    "prof_id": 2,
    "title": "Data Analyst",
+   "category": "IT",
+   "descr": "Анализ данных, отчёты и визуализация",
    "avg_sal": 160000
   },
   {
    "prof_id": 3,
    "title": "Frontend Developer",
+   "category": "IT",
+   "descr": "Разработка клиентской части веб-приложений",
    "avg_sal": 180000
   },
   {
    "prof_id": 4,
    "title": "Project Manager",
+   "category": "Management",
+   "descr": "Управление проектами и командой",
    "avg_sal": 190000
   },
   {
    "prof_id": 5,
    "title": "QA Engineer",
+   "category": "IT",
+   "descr": "Тестирование программного обеспечения",
    "avg_sal": 120000
   },
   {
    "prof_id": 6,
    "title": "Junior Python Developer",
+   "category": "IT",
+   "descr": "Начальная позиция в разработке на Python",
    "avg_sal": 90000
+  },
+  {
+   "prof_id": 7,
+   "title": "Accountant",
+   "category": "Finance",
+   "descr": "Бухгалтерский и налоговый учёт, отчётность",
+   "avg_sal": 95000
+  },
+  {
+   "prof_id": 8,
+   "title": "Marketing Specialist",
+   "category": "Marketing",
+   "descr": "Продвижение товаров и услуг, реклама в интернете",
+   "avg_sal": 110000
+  },
+  {
+   "prof_id": 9,
+   "title": "Graphic Designer",
+   "category": "Design",
+   "descr": "Визуальный дизайн: макеты, логотипы, иллюстрации",
+   "avg_sal": 100000
+  },
+  {
+   "prof_id": 10,
+   "title": "Sales Manager",
+   "category": "Sales",
+   "descr": "Продажи и работа с клиентами",
+   "avg_sal": 90000
+  },
+  {
+   "prof_id": 11,
+   "title": "HR Manager",
+   "category": "HR",
+   "descr": "Подбор и адаптация персонала",
+   "avg_sal": 85000
   }
  ],
  "requirements": [
@@ -337,6 +520,132 @@
    "skl_id": 5,
    "weight": 2,
    "is_req": false
+  },
+  {
+   "prof_id": 7,
+   "skl_id": 10,
+   "weight": 3,
+   "is_req": false
+  },
+  {
+   "prof_id": 7,
+   "skl_id": 15,
+   "weight": 5,
+   "is_req": true
+  },
+  {
+   "prof_id": 7,
+   "skl_id": 16,
+   "weight": 5,
+   "is_req": true
+  },
+  {
+   "prof_id": 7,
+   "skl_id": 17,
+   "weight": 4,
+   "is_req": false
+  },
+  {
+   "prof_id": 8,
+   "skl_id": 10,
+   "weight": 2,
+   "is_req": false
+  },
+  {
+   "prof_id": 8,
+   "skl_id": 13,
+   "weight": 2,
+   "is_req": false
+  },
+  {
+   "prof_id": 8,
+   "skl_id": 18,
+   "weight": 5,
+   "is_req": true
+  },
+  {
+   "prof_id": 8,
+   "skl_id": 19,
+   "weight": 4,
+   "is_req": false
+  },
+  {
+   "prof_id": 8,
+   "skl_id": 20,
+   "weight": 4,
+   "is_req": false
+  },
+  {
+   "prof_id": 9,
+   "skl_id": 9,
+   "weight": 1,
+   "is_req": false
+  },
+  {
+   "prof_id": 9,
+   "skl_id": 21,
+   "weight": 5,
+   "is_req": true
+  },
+  {
+   "prof_id": 9,
+   "skl_id": 22,
+   "weight": 4,
+   "is_req": false
+  },
+  {
+   "prof_id": 9,
+   "skl_id": 23,
+   "weight": 3,
+   "is_req": false
+  },
+  {
+   "prof_id": 10,
+   "skl_id": 10,
+   "weight": 2,
+   "is_req": false
+  },
+  {
+   "prof_id": 10,
+   "skl_id": 13,
+   "weight": 5,
+   "is_req": true
+  },
+  {
+   "prof_id": 10,
+   "skl_id": 24,
+   "weight": 5,
+   "is_req": true
+  },
+  {
+   "prof_id": 10,
+   "skl_id": 25,
+   "weight": 3,
+   "is_req": false
+  },
+  {
+   "prof_id": 11,
+   "skl_id": 10,
+   "weight": 2,
+   "is_req": false
+  },
+  {
+   "prof_id": 11,
+   "skl_id": 13,
+   "weight": 4,
+   "is_req": true
+  },
+  {
+   "prof_id": 11,
+   "skl_id": 26,
+   "weight": 5,
+   "is_req": true
+  },
+  {
+   "prof_id": 11,
+   "skl_id": 27,
+   "weight": 3,
+   "is_req": false
   }
  ],
  "validations": [
@@ -375,8 +684,17 @@
    "email": "anna@mail.ru",
    "exp_years": 0,
    "edu_level": "bachelor",
-   "skills": "python, SQL, Git, Excel, Statistics, Teamwork, Figma",
+   "skills": "python, SQL, Git, Excel, Statistics, Teamwork, Tableau",
    "sal_min": 80000
+  },
+  {
+   "usr_id": 3,
+   "email": "olga@mail.ru",
+   "exp_years": 2,
+   "edu_level": "college",
+   "skills": "Бухучет, 1С, Налоги, Эксель, Общение, Переговоры",
+   "sal_min": 70000
   }
- ]
+ ],
+ "revision": "9be55c613d3c3073200d4f43b135634e9ab65a89"
 }

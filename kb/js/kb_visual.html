@@ -67,6 +67,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:aut
       <span>Готовые примеры:</span>
       <button type="button" data-preset="0">Пользователь 1 (опыт 5 лет)</button>
       <button type="button" data-preset="1">Пользователь 2 (без опыта)</button>
+      <button type="button" data-preset="2">Пользователь 3 (бухгалтер)</button>
     </div>
     <form id="form" class="row" autocomplete="off">
       <div class="f"><label for="exp">Опыт работы, лет</label><input id="exp" type="number" step="1"></div>
@@ -147,7 +148,20 @@ const SKILLS = [
   { skl_id: 11, name: 'Statistics',    aliases: 'Статистика' },
   { skl_id: 12, name: 'Testing',       aliases: 'Тестирование, QA' },
   { skl_id: 13, name: 'Communication', aliases: 'Общение, Коммуникабельность' },
-  { skl_id: 14, name: 'Teamwork',      aliases: 'Командная работа, Работа в команде' }
+  { skl_id: 14, name: 'Teamwork',      aliases: 'Командная работа, Работа в команде' },
+  { skl_id: 15, name: '1C',            aliases: '1С, 1С:Бухгалтерия, 1С Бухгалтерия' },
+  { skl_id: 16, name: 'Accounting',    aliases: 'Бухучёт, Бухучет, Бухгалтерский учёт, Бухгалтерский учет' },
+  { skl_id: 17, name: 'Taxation',      aliases: 'Налоги, Налогообложение' },
+  { skl_id: 18, name: 'SMM',           aliases: 'Соцсети, Социальные сети' },
+  { skl_id: 19, name: 'Copywriting',   aliases: 'Копирайтинг, Тексты' },
+  { skl_id: 20, name: 'Web Analytics', aliases: 'Веб-аналитика, Яндекс Метрика, Google Analytics' },
+  { skl_id: 21, name: 'Figma',         aliases: 'Фигма' },
+  { skl_id: 22, name: 'Photoshop',     aliases: 'Фотошоп, Adobe Photoshop' },
+  { skl_id: 23, name: 'Illustrator',   aliases: 'Иллюстратор, Adobe Illustrator' },
+  { skl_id: 24, name: 'Negotiation',   aliases: 'Переговоры, Ведение переговоров' },
+  { skl_id: 25, name: 'CRM',           aliases: 'amoCRM, Битрикс24' },
+  { skl_id: 26, name: 'Recruiting',    aliases: 'Рекрутинг, Подбор персонала' },
+  { skl_id: 27, name: 'Labor Law',     aliases: 'Трудовое право, ТК РФ' }
 ];
 
 const PROFESSIONS = [
@@ -156,7 +170,12 @@ const PROFESSIONS = [
   { prof_id: 3, title: 'Frontend Developer',      avg_sal: 180000 },
   { prof_id: 4, title: 'Project Manager',         avg_sal: 190000 },
   { prof_id: 5, title: 'QA Engineer',             avg_sal: 120000 },
-  { prof_id: 6, title: 'Junior Python Developer', avg_sal: 90000 }
+  { prof_id: 6, title: 'Junior Python Developer', avg_sal: 90000 },
+  { prof_id: 7, title: 'Accountant',              avg_sal: 95000 },
+  { prof_id: 8, title: 'Marketing Specialist',    avg_sal: 110000 },
+  { prof_id: 9, title: 'Graphic Designer',        avg_sal: 100000 },
+  { prof_id: 10, title: 'Sales Manager',          avg_sal: 90000 },
+  { prof_id: 11, title: 'HR Manager',             avg_sal: 85000 }
 ];
 
 // [prof_id, skl_id, weight, is_req]
@@ -166,14 +185,21 @@ const REQUIREMENTS = [
   [3, 7, 5, true], [3, 8, 4, false], [3, 9, 4, true], [3, 5, 2, false],
   [4, 13, 5, true], [4, 14, 4, true], [4, 10, 2, false],
   [5, 12, 5, true], [5, 4, 2, false], [5, 1, 2, false], [5, 5, 1, false],
-  [6, 1, 5, true], [6, 5, 2, false], [6, 4, 2, false]
+  [6, 1, 5, true], [6, 5, 2, false], [6, 4, 2, false],
+  [7, 16, 5, true], [7, 15, 5, true], [7, 17, 4, false], [7, 10, 3, false],
+  [8, 18, 5, true], [8, 19, 4, false], [8, 20, 4, false], [8, 10, 2, false], [8, 13, 2, false],
+  [9, 21, 5, true], [9, 22, 4, false], [9, 23, 3, false], [9, 9, 1, false],
+  [10, 13, 5, true], [10, 24, 5, true], [10, 25, 3, false], [10, 10, 2, false],
+  [11, 26, 5, true], [11, 13, 4, true], [11, 27, 3, false], [11, 10, 2, false]
 ].map(([prof_id, skl_id, weight, is_req]) => ({ prof_id, skl_id, weight, is_req }));
 
 // Правила сравнения (таблица COMPARISONS)
 const COMPARISONS = [
   { rul_id: 1, prof_id: 1, cond_type: 'exp_years', operator: '>=', value: '3', action: 'score += 5' },
   { rul_id: 2, prof_id: 1, cond_type: 'exp_years', operator: '<',  value: '1', action: 'score -= 10' },
-  { rul_id: 3, prof_id: 6, cond_type: 'exp_years', operator: '>',  value: '2', action: 'score -= 30' }
+  { rul_id: 3, prof_id: 6, cond_type: 'exp_years', operator: '>',  value: '2', action: 'score -= 30' },
+  { rul_id: 4, prof_id: 10, cond_type: 'exp_years', operator: '>=', value: '2', action: 'score += 5' },
+  { rul_id: 5, prof_id: 7, cond_type: 'exp_years', operator: '<',  value: '1', action: 'score -= 10' }
 ];
 
 // Правила «ЕСЛИ -> ТО» (таблица KNOWLEDGE)
@@ -183,7 +209,13 @@ const KNOWLEDGE = [
   { rul_id: 3, name: 'Слишком опытный для Junior',      condition: 'exp_years >= 3',                        conclusion: 'exclude: Junior Python Developer',   priority: 20 },
   { rul_id: 4, name: 'Python и SQL ведут в аналитику',  condition: 'has_skill = Python AND has_skill = SQL', conclusion: 'recommend: Data Analyst',            priority: 8 },
   { rul_id: 5, name: 'Бэкенд-опыт - не аналитик',       condition: 'exp_years >= 3 AND has_skill = Django', conclusion: 'exclude: Data Analyst',              priority: 12 },
-  { rul_id: 6, name: 'Django ведёт в Python Developer', condition: 'has_skill = Django',                    conclusion: 'recommend: Python Developer',        priority: 5 }
+  { rul_id: 6, name: 'Django ведёт в Python Developer', condition: 'has_skill = Django',                    conclusion: 'recommend: Python Developer',        priority: 5 },
+  { rul_id: 7, name: 'Бухучёт и 1С ведут в бухгалтерию', condition: 'has_skill = Accounting AND has_skill = 1C', conclusion: 'recommend: Accountant',       priority: 10 },
+  { rul_id: 8, name: 'Бухгалтеру нужно профобразование', condition: 'edu_level = school',                    conclusion: 'exclude: Accountant',                priority: 15 },
+  { rul_id: 9, name: 'SMM и тексты ведут в маркетинг',  condition: 'has_skill = SMM AND has_skill = Copywriting', conclusion: 'recommend: Marketing Specialist', priority: 10 },
+  { rul_id: 10, name: 'Figma и Photoshop ведут в дизайн', condition: 'has_skill = Figma AND has_skill = Photoshop', conclusion: 'recommend: Graphic Designer', priority: 10 },
+  { rul_id: 11, name: 'Переговоры ведут в продажи',     condition: 'has_skill = Negotiation AND has_skill = Communication', conclusion: 'recommend: Sales Manager', priority: 8 },
+  { rul_id: 12, name: 'Рекрутинг ведёт в HR',           condition: 'has_skill = Recruiting',                conclusion: 'recommend: HR Manager',              priority: 10 }
 ];
 
 // Правила проверки ввода (таблица VALIDATIONS)
@@ -199,7 +231,9 @@ const USERS = [
   { usr_id: 1, email: 'ivan@mail.ru', exp_years: 5, edu_level: 'master',
     skills: 'Python3, Django, Postgres, SQL, Git, Общение', sal_min: 150000 },
   { usr_id: 2, email: 'anna@mail.ru', exp_years: 0, edu_level: 'bachelor',
-    skills: 'python, SQL, Git, Excel, Statistics, Teamwork, Figma', sal_min: 80000 }
+    skills: 'python, SQL, Git, Excel, Statistics, Teamwork, Tableau', sal_min: 80000 },
+  { usr_id: 3, email: 'olga@mail.ru', exp_years: 2, edu_level: 'college',
+    skills: 'Бухучет, 1С, Налоги, Эксель, Общение, Переговоры', sal_min: 70000 }
 ];
 
 // ---------- Слой 0. R0_INPUT: проверка ввода (VALIDATIONS) ----------

@@ -13,6 +13,16 @@
       scoreMin: 0,
       scoreMax: 100
     },
+    /** Сферы профессий (столбец PROFESSIONS.category) и их подписи на сайте. */
+    categories: {
+      IT: 'Информационные технологии',
+      Management: 'Управление',
+      Finance: 'Финансы и учёт',
+      Marketing: 'Маркетинг',
+      Design: 'Дизайн',
+      Sales: 'Продажи',
+      HR: 'Управление персоналом'
+    },
     educationLevels: [
       { code: 'school', label: 'школа' },
       { code: 'college', label: 'колледж' },

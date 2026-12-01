@@ -6,18 +6,18 @@
   <title>Подбор профессии: CareerMatch</title>
   <meta name="description" content="Анкета, рейтинг профессий с объяснением и советы.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231d4ed8'/%3E%3Cpath d='M3 12h4l3-8 4 16 3-8h4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/styles.css?v=3">
-  <script src="js/core/utils.js?v=3" defer></script>
-  <script src="js/core/config.js?v=3" defer></script>
-  <script src="js/core/conditions.js?v=3" defer></script>
-  <script src="js/core/knowledge-base.js?v=3" defer></script>
-  <script src="js/core/inference.js?v=3" defer></script>
-  <script src="js/core/analysis.js?v=3" defer></script>
-  <script src="js/core/storage.js?v=3" defer></script>
-  <script src="js/core/export.js?v=3" defer></script>
-  <script src="js/core/api.js?v=3" defer></script>
-  <script src="js/ui/shared.js?v=3" defer></script>
-  <script src="js/ui/user-page.js?v=3" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=4">
+  <script src="js/core/utils.js?v=4" defer></script>
+  <script src="js/core/config.js?v=4" defer></script>
+  <script src="js/core/conditions.js?v=4" defer></script>
+  <script src="js/core/knowledge-base.js?v=4" defer></script>
+  <script src="js/core/inference.js?v=4" defer></script>
+  <script src="js/core/analysis.js?v=4" defer></script>
+  <script src="js/core/storage.js?v=4" defer></script>
+  <script src="js/core/export.js?v=4" defer></script>
+  <script src="js/core/api.js?v=4" defer></script>
+  <script src="js/ui/shared.js?v=4" defer></script>
+  <script src="js/ui/user-page.js?v=4" defer></script>
 </head>
 <body>
   <header class="top">
@@ -34,9 +34,11 @@
         <h1>Подбор профессии</h1>
         <div id="u-load"></div>
         <p class="lead">Заполните анкету. Система сравнит ваши навыки с требованиями профессий, применит правила базы знаний и объяснит каждый результат.</p>
+        <details class="profs mb" id="u-profs-box"><summary id="u-profs-title">Какие профессии подбирает система</summary><div id="u-profs"></div></details>
         <div class="btns mb"><span class="muted">Заполнить примером:</span>
           <button type="button" class="small" data-action="preset" data-user-index="0">Иван, опыт 5 лет</button>
           <button type="button" class="small" data-action="preset" data-user-index="1">Анна, без опыта</button>
+          <button type="button" class="small" data-action="preset" data-user-index="2">Ольга, бухгалтер</button>
           <button type="button" class="small" data-action="clear">Очистить</button></div>
         <form id="u-form" novalidate autocomplete="off">
           <div class="row">

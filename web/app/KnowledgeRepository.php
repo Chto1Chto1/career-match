@@ -21,8 +21,10 @@ final class KnowledgeRepository
             'professions' => array_map(static fn (array $p) => [
                 'prof_id' => (int) $p['prof_id'],
                 'title' => $p['title'],
+                'category' => $p['category'],
+                'descr' => $p['descr'],
                 'avg_sal' => $p['avg_sal'] === null ? null : (float) $p['avg_sal'],
-            ], $this->db->query('SELECT prof_id, title, avg_sal FROM PROFESSIONS ORDER BY prof_id')->fetchAll()),
+            ], $this->db->query('SELECT prof_id, title, category, descr, avg_sal FROM PROFESSIONS ORDER BY prof_id')->fetchAll()),
 
             'requirements' => array_map(static fn (array $r) => [
                 'prof_id' => (int) $r['prof_id'],

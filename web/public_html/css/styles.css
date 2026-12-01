@@ -324,6 +324,22 @@ button:disabled {
 
 .muted { color: var(--muted); font-size: 13px; }
 
+.profs { /* раскрывающийся список профессий, которые подбирает система */
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--greybg);
+}
+
+.profs summary { color: var(--blue); font-weight: 600; cursor: pointer; }
+
+#u-profs { /* сферы в несколько колонок на широком экране */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px 18px;
+  margin-top: 10px;
+}
+
 /* ===== 9. Результат подбора ===== */
 .best { /* блок «Лучше всего подходит» */
   display: flex;
