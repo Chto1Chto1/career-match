@@ -1,0 +1,382 @@
+{
+ "rules": [
+  {
+   "rul_id": 1,
+   "name": "Junior Python",
+   "condition": "exp_years < 1 AND has_skill = Python",
+   "conclusion": "recommend: Junior Python Developer",
+   "priority": 10
+  },
+  {
+   "rul_id": 2,
+   "name": "Опытный Python-разработчик",
+   "condition": "exp_years >= 3 AND has_skill = Python",
+   "conclusion": "recommend: Python Developer",
+   "priority": 10
+  },
+  {
+   "rul_id": 3,
+   "name": "Слишком опытный для Junior",
+   "condition": "exp_years >= 3",
+   "conclusion": "exclude: Junior Python Developer",
+   "priority": 20
+  },
+  {
+   "rul_id": 4,
+   "name": "Python и SQL ведут в аналитику",
+   "condition": "has_skill = Python AND has_skill = SQL",
+   "conclusion": "recommend: Data Analyst",
+   "priority": 8
+  },
+  {
+   "rul_id": 5,
+   "name": "Бэкенд-опыт - не аналитик",
+   "condition": "exp_years >= 3 AND has_skill = Django",
+   "conclusion": "exclude: Data Analyst",
+   "priority": 12
+  },
+  {
+   "rul_id": 6,
+   "name": "Django ведёт в Python Developer",
+   "condition": "has_skill = Django",
+   "conclusion": "recommend: Python Developer",
+   "priority": 5
+  }
+ ],
+ "comparisons": [
+  {
+   "rul_id": 1,
+   "prof_id": 1,
+   "cond_type": "exp_years",
+   "operator": ">=",
+   "value": "3",
+   "action": "score += 5"
+  },
+  {
+   "rul_id": 2,
+   "prof_id": 1,
+   "cond_type": "exp_years",
+   "operator": "<",
+   "value": "1",
+   "action": "score -= 10"
+  },
+  {
+   "rul_id": 3,
+   "prof_id": 6,
+   "cond_type": "exp_years",
+   "operator": ">",
+   "value": "2",
+   "action": "score -= 30"
+  }
+ ],
+ "skills": [
+  {
+   "skl_id": 1,
+   "name": "Python",
+   "type": "hard",
+   "aliases": "Питон, Python3, Py"
+  },
+  {
+   "skl_id": 2,
+   "name": "Django",
+   "type": "hard",
+   "aliases": null
+  },
+  {
+   "skl_id": 3,
+   "name": "PostgreSQL",
+   "type": "hard",
+   "aliases": "Postgres, PgSQL"
+  },
+  {
+   "skl_id": 4,
+   "name": "SQL",
+   "type": "hard",
+   "aliases": null
+  },
+  {
+   "skl_id": 5,
+   "name": "Git",
+   "type": "hard",
+   "aliases": "Гит"
+  },
+  {
+   "skl_id": 6,
+   "name": "Docker",
+   "type": "hard",
+   "aliases": "Докер"
+  },
+  {
+   "skl_id": 7,
+   "name": "JavaScript",
+   "type": "hard",
+   "aliases": "JS, Java Script"
+  },
+  {
+   "skl_id": 8,
+   "name": "React",
+   "type": "hard",
+   "aliases": "ReactJS, React.js"
+  },
+  {
+   "skl_id": 9,
+   "name": "HTML/CSS",
+   "type": "hard",
+   "aliases": "HTML, CSS"
+  },
+  {
+   "skl_id": 10,
+   "name": "Excel",
+   "type": "hard",
+   "aliases": "Эксель, MS Excel"
+  },
+  {
+   "skl_id": 11,
+   "name": "Statistics",
+   "type": "hard",
+   "aliases": "Статистика"
+  },
+  {
+   "skl_id": 12,
+   "name": "Testing",
+   "type": "hard",
+   "aliases": "Тестирование, QA"
+  },
+  {
+   "skl_id": 13,
+   "name": "Communication",
+   "type": "soft",
+   "aliases": "Общение, Коммуникабельность"
+  },
+  {
+   "skl_id": 14,
+   "name": "Teamwork",
+   "type": "soft",
+   "aliases": "Командная работа, Работа в команде"
+  }
+ ],
+ "professions": [
+  {
+   "prof_id": 1,
+   "title": "Python Developer",
+   "avg_sal": 200000
+  },
+  {
+   "prof_id": 2,
+   "title": "Data Analyst",
+   "avg_sal": 160000
+  },
+  {
+   "prof_id": 3,
+   "title": "Frontend Developer",
+   "avg_sal": 180000
+  },
+  {
+   "prof_id": 4,
+   "title": "Project Manager",
+   "avg_sal": 190000
+  },
+  {
+   "prof_id": 5,
+   "title": "QA Engineer",
+   "avg_sal": 120000
+  },
+  {
+   "prof_id": 6,
+   "title": "Junior Python Developer",
+   "avg_sal": 90000
+  }
+ ],
+ "requirements": [
+  {
+   "prof_id": 1,
+   "skl_id": 1,
+   "weight": 5,
+   "is_req": true
+  },
+  {
+   "prof_id": 1,
+   "skl_id": 2,
+   "weight": 4,
+   "is_req": false
+  },
+  {
+   "prof_id": 1,
+   "skl_id": 3,
+   "weight": 3,
+   "is_req": false
+  },
+  {
+   "prof_id": 1,
+   "skl_id": 5,
+   "weight": 2,
+   "is_req": false
+  },
+  {
+   "prof_id": 1,
+   "skl_id": 6,
+   "weight": 3,
+   "is_req": false
+  },
+  {
+   "prof_id": 1,
+   "skl_id": 13,
+   "weight": 1,
+   "is_req": false
+  },
+  {
+   "prof_id": 2,
+   "skl_id": 1,
+   "weight": 3,
+   "is_req": false
+  },
+  {
+   "prof_id": 2,
+   "skl_id": 4,
+   "weight": 5,
+   "is_req": true
+  },
+  {
+   "prof_id": 2,
+   "skl_id": 10,
+   "weight": 2,
+   "is_req": false
+  },
+  {
+   "prof_id": 2,
+   "skl_id": 11,
+   "weight": 4,
+   "is_req": false
+  },
+  {
+   "prof_id": 2,
+   "skl_id": 13,
+   "weight": 1,
+   "is_req": false
+  },
+  {
+   "prof_id": 3,
+   "skl_id": 5,
+   "weight": 2,
+   "is_req": false
+  },
+  {
+   "prof_id": 3,
+   "skl_id": 7,
+   "weight": 5,
+   "is_req": true
+  },
+  {
+   "prof_id": 3,
+   "skl_id": 8,
+   "weight": 4,
+   "is_req": false
+  },
+  {
+   "prof_id": 3,
+   "skl_id": 9,
+   "weight": 4,
+   "is_req": true
+  },
+  {
+   "prof_id": 4,
+   "skl_id": 10,
+   "weight": 2,
+   "is_req": false
+  },
+  {
+   "prof_id": 4,
+   "skl_id": 13,
+   "weight": 5,
+   "is_req": true
+  },
+  {
+   "prof_id": 4,
+   "skl_id": 14,
+   "weight": 4,
+   "is_req": true
+  },
+  {
+   "prof_id": 5,
+   "skl_id": 1,
+   "weight": 2,
+   "is_req": false
+  },
+  {
+   "prof_id": 5,
+   "skl_id": 4,
+   "weight": 2,
+   "is_req": false
+  },
+  {
+   "prof_id": 5,
+   "skl_id": 5,
+   "weight": 1,
+   "is_req": false
+  },
+  {
+   "prof_id": 5,
+   "skl_id": 12,
+   "weight": 5,
+   "is_req": true
+  },
+  {
+   "prof_id": 6,
+   "skl_id": 1,
+   "weight": 5,
+   "is_req": true
+  },
+  {
+   "prof_id": 6,
+   "skl_id": 4,
+   "weight": 2,
+   "is_req": false
+  },
+  {
+   "prof_id": 6,
+   "skl_id": 5,
+   "weight": 2,
+   "is_req": false
+  }
+ ],
+ "validations": [
+  {
+   "field": "email",
+   "condition": "REGEXP:^[^@ ]+@[^@ ]+[.][^@ ]+$",
+   "message": "Некорректный email"
+  },
+  {
+   "field": "exp_years",
+   "condition": "RANGE:0..60",
+   "message": "Опыт должен быть от 0 до 60 лет"
+  },
+  {
+   "field": "edu_level",
+   "condition": "IN:school,college,bachelor,master,phd",
+   "message": "Недопустимый уровень образования"
+  },
+  {
+   "field": "sal_min",
+   "condition": "RANGE:0..10000000",
+   "message": "Недопустимая минимальная зарплата"
+  }
+ ],
+ "testUsers": [
+  {
+   "usr_id": 1,
+   "email": "ivan@mail.ru",
+   "exp_years": 5,
+   "edu_level": "master",
+   "skills": "Python3, Django, Postgres, SQL, Git, Общение",
+   "sal_min": 150000
+  },
+  {
+   "usr_id": 2,
+   "email": "anna@mail.ru",
+   "exp_years": 0,
+   "edu_level": "bachelor",
+   "skills": "python, SQL, Git, Excel, Statistics, Teamwork, Figma",
+   "sal_min": 80000
+  }
+ ]
+}

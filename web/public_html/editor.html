@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Редактор базы знаний: CareerMatch</title>
+  <meta name="description" content="Интеллектуальный редактор правил экспертной системы подбора профессий.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231d4ed8'/%3E%3Cpath d='M3 12h4l3-8 4 16 3-8h4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css?v=3">
+  <script src="js/core/utils.js?v=3" defer></script>
+  <script src="js/core/config.js?v=3" defer></script>
+  <script src="js/core/conditions.js?v=3" defer></script>
+  <script src="js/core/knowledge-base.js?v=3" defer></script>
+  <script src="js/core/inference.js?v=3" defer></script>
+  <script src="js/core/analysis.js?v=3" defer></script>
+  <script src="js/core/storage.js?v=3" defer></script>
+  <script src="js/core/export.js?v=3" defer></script>
+  <script src="js/core/api.js?v=3" defer></script>
+  <script src="js/ui/shared.js?v=3" defer></script>
+  <script src="js/ui/editor-page.js?v=3" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>CareerMatch</a>
+    <nav class="site-nav" aria-label="Разделы">
+      <a href="index.html">Главная</a>
+      <a href="user.html">Подбор профессии</a>
+      <a href="editor.html" aria-current="page">Редактор базы знаний</a>
+    </nav>
+  </header>
+
+  <main id="page">
+    <section class="card" id="login-card" hidden>
+      <h1>Вход в редактор базы знаний</h1>
+      <p class="lead">Изменять правила может только эксперт. Читать базу знаний и подбирать профессии можно без входа.</p>
+      <form id="login-form" class="row end" autocomplete="off">
+        <div class="f"><label for="login-password">Пароль эксперта</label><input id="login-password" type="password" autocomplete="new-password" required></div>
+        <div class="btns"><button class="primary" type="submit">Войти</button></div>
+      </form>
+      <div id="login-msg" aria-live="polite"></div>
+    </section>
+    <div id="editor-load"></div>
+    <div id="editor-app" hidden>
+        <section class="card">
+          <h1>Интеллектуальный редактор базы знаний</h1>
+          <p class="lead">Эксперт добавляет и меняет правила, они сохраняются в базе данных MySQL. Редактор сразу проверяет каждое правило: синтаксис и словарь, выполнимость условия, дубли и избыточность, конфликты с другими правилами. До сохранения видно, как правило изменит результат для тестовых пользователей.</p>
+          <div class="kpi" id="kb-kpi"></div>
+          <div class="btns"><button type="button" class="small" id="kb-undo" data-action="undo">Отменить последнее изменение</button>
+            <button type="button" class="small danger" data-action="reset">Вернуть исходную базу знаний</button>
+            <button type="button" class="small" data-action="logout">Выйти</button></div>
+          <div id="kb-msg" aria-live="polite"></div>
+        </section>
+
+        <div class="subtabs" role="tablist" aria-label="Разделы редактора">
+          <button role="tab" class="small" data-action="subtab" data-target="rules" aria-controls="sub-rules" aria-selected="true">Правила ЕСЛИ → ТО</button>
+          <button role="tab" class="small" data-action="subtab" data-target="cmp" aria-controls="sub-cmp" aria-selected="false">Поправки к баллу</button>
+          <button role="tab" class="small" data-action="subtab" data-target="skills" aria-controls="sub-skills" aria-selected="false">Справочник навыков</button>
+          <button role="tab" class="small" data-action="subtab" data-target="audit" aria-controls="sub-audit" aria-selected="false">Проверка всей базы</button>
+          <button role="tab" class="small" data-action="subtab" data-target="export" aria-controls="sub-export" aria-selected="false">Копия и журнал</button>
+        </div>
+
+        <!-- Правила -->
+        <div data-subpane="rules" id="sub-rules" class="split" role="tabpanel">
+          <section class="card side">
+            <div class="btns between mb"><h2 class="m0">Правила (KNOWLEDGE)</h2><button type="button" class="small primary" data-action="new-rule">+ Новое</button></div>
+            <ul class="rlist" id="r-list"></ul>
+          </section>
+          <section class="card mainp" id="r-form-card">
+            <h2 id="r-form-title">Правило</h2>
+            <div class="row">
+              <div class="f"><label for="r-name">Название</label><input id="r-name" type="text"></div>
+              <div class="f narrow"><label for="r-prio">Приоритет</label><input id="r-prio" type="number" min="0" step="1"></div>
+            </div>
+            <h3>ЕСЛИ</h3>
+            <div id="r-atoms"></div>
+            <button type="button" class="small" data-action="add-atom">+ И ещё условие</button>
+            <h3>ТО</h3>
+            <div class="row">
+              <div class="f mid"><label for="r-kind">Действие</label><select id="r-kind"><option value="recommend">рекомендовать</option><option value="exclude">исключить</option></select></div>
+              <div class="f"><label for="r-target">Профессия</label><select id="r-target"></select></div>
+            </div>
+            <h3>Запись правила</h3>
+            <div class="human" id="r-human"></div>
+            <div class="f mt"><label for="r-raw">Так правило запишется в базу знаний</label><input id="r-raw" type="text" class="mono" readonly></div>
+            <h3>Проверка</h3>
+            <ul class="issues" id="r-issues"></ul>
+            <h3>Влияние на результат</h3>
+            <div id="r-impact"></div>
+            <div class="btns mt"><button type="button" class="primary" id="r-save" data-action="save-rule">Сохранить правило</button><button type="button" data-action="cancel-rule">Отменить правки</button><button type="button" class="danger" id="r-del" data-action="delete-rule">Удалить</button></div>
+            <div id="r-msg" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <!-- Поправки -->
+        <section class="card" data-subpane="cmp" id="sub-cmp" role="tabpanel" hidden>
+          <h2>Поправки к баллу (COMPARISONS)</h2>
+          <p class="muted">Поправка меняет балл одной профессии, если выполняется условие. Поправки суммируются, в отличие от правил ЕСЛИ → ТО, которые соревнуются по приоритету.</p>
+          <div class="scroll"><table id="c-table"></table></div>
+          <h3>Новая поправка</h3>
+          <div class="row" id="c-form">
+            <div class="f"><label for="c-prof">Профессия</label><select id="c-prof"></select></div>
+            <div class="f narrow"><label for="c-type">Факт</label><select id="c-type"><option value="exp_years">опыт, лет</option></select></div>
+            <div class="f narrow"><label for="c-op">Оператор</label><select id="c-op"></select></div>
+            <div class="f narrow"><label for="c-val">Значение</label><input id="c-val" type="number" step="1"></div>
+            <div class="f narrow"><label for="c-sign">Изменение</label><select id="c-sign"><option value="+">прибавить</option><option value="-">отнять</option></select></div>
+            <div class="f narrow"><label for="c-num">Баллов</label><input id="c-num" type="number" min="1" step="1"></div>
+          </div>
+          <ul class="issues" id="c-issues"></ul>
+          <div class="btns"><button type="button" class="primary" id="c-add" data-action="add-comparison">Добавить поправку</button></div>
+        </section>
+
+        <!-- Навыки -->
+        <section class="card" data-subpane="skills" id="sub-skills" role="tabpanel" hidden>
+          <h2>Справочник навыков (SKILLS)</h2>
+          <p class="muted">Синонимы позволяют пользователю писать навык по-разному. Редактор не даст назначить один синоним двум навыкам и удалить навык, который используется в правилах или требованиях профессий.</p>
+          <div id="s-unknown"></div>
+          <div class="scroll"><table id="s-table"></table></div>
+          <h3>Добавить навык или синоним</h3>
+          <div class="row">
+            <div class="f"><label for="s-name">Навык</label><input id="s-name" type="text" list="s-names"></div>
+            <div class="f"><label for="s-aliases">Синонимы через запятую</label><input id="s-aliases" type="text"></div>
+          </div>
+          <datalist id="s-names"></datalist>
+          <ul class="issues" id="s-issues"></ul>
+          <div class="btns"><button type="button" class="primary" id="s-save" data-action="save-skill">Сохранить навык</button></div>
+        </section>
+
+        <!-- Аудит -->
+        <section class="card" data-subpane="audit" id="sub-audit" role="tabpanel" hidden>
+          <h2>Проверка всей базы знаний</h2>
+          <p class="muted">Полный список замечаний по всем правилам и поправкам, а также правила, которые не сработали ни для одного тестового пользователя.</p>
+          <div id="a-out"></div>
+        </section>
+
+        <!-- Экспорт -->
+        <section class="card" data-subpane="export" id="sub-export" role="tabpanel" hidden>
+          <h2>Резервная копия и журнал</h2>
+          <p class="muted">Изменения эксперта сразу записываются в таблицы KNOWLEDGE, COMPARISONS и SKILLS базы данных. Здесь можно скачать резервную копию базы знаний в виде SQL-скрипта.</p>
+          <div class="btns"><button type="button" class="small" data-action="download-sql">Скачать SQL</button></div>
+          <h3>Резервная копия в SQL</h3><pre id="x-sql"></pre>
+          <h3>Журнал изменений</h3><div id="x-log"></div>
+        </section>
+    </div>
+  </main>
+</body>
+</html>

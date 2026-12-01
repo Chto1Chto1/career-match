@@ -1,5 +1,6 @@
 /**
  * Автотесты ядра. Запуск из корня репозитория: node web/tests/run-tests.js
+ * Данные (fixture.json) выгружены из базы данных: ответ api.php?action=knowledge.
  * 1) механизм вывода совпадает с программой kb/js/2_knowledge_base.js;
  * 2) анализатор правил выдаёт ожидаемые замечания;
  * 3) экспорт формирует корректный SQL.
@@ -13,9 +14,10 @@ const vm = require('node:vm');
 
 const WEB = path.resolve(__dirname, '..');
 const ROOT = path.resolve(WEB, '..');
-['utils', 'data', 'conditions', 'knowledge-base', 'inference', 'analysis', 'storage', 'export']
-  .forEach((name) => require(path.join(WEB, 'js', 'core', `${name}.js`)));
+['utils', 'config', 'conditions', 'knowledge-base', 'inference', 'analysis', 'storage', 'export', 'api']
+  .forEach((name) => require(path.join(WEB, 'public_html', 'js', 'core', `${name}.js`)));
 const CM = globalThis.CareerMatch;
+const FIXTURE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixture.json'), 'utf8'));
 
 let passed = 0;
 function test(name, fn) {
@@ -37,7 +39,7 @@ const reference = vm.createContext({});
 vm.runInContext(`${referenceSource.slice(0, referenceSource.indexOf('// ---------- Запуск ----------'))}
   this.recommend = recommend; this.validateUser = validateUser; this.USERS = USERS;`, reference);
 
-const kb = CM.KnowledgeBase.fromData(CM.data);
+const kb = CM.KnowledgeBase.fromServer(FIXTURE);
 const engine = new CM.InferenceEngine(kb);
 
 function sameResult(profile) {
@@ -56,14 +58,14 @@ function sameResult(profile) {
 }
 
 console.log('Механизм вывода');
-test('тестовые пользователи совпадают с 2_knowledge_base.js', () => CM.data.testUsers.forEach(sameResult));
+test('тестовые пользователи совпадают с 2_knowledge_base.js', () => kb.testUsers.forEach(sameResult));
 test('Иван: Python Developer 93,3333, место 1', () => {
-  const row = engine.recommend(CM.data.testUsers[0]).rows.find((r) => r.title === 'Python Developer');
+  const row = engine.recommend(kb.testUsers[0]).rows.find((r) => r.title === 'Python Developer');
   assert.equal(row.score, 93.3333);
   assert.equal(row.rank, 1);
 });
 test('Анна: Junior 100, Data Analyst 98,3333', () => {
-  const rows = engine.recommend(CM.data.testUsers[1]).rows;
+  const rows = engine.recommend(kb.testUsers[1]).rows;
   assert.equal(rows.find((r) => r.title === 'Junior Python Developer').score, 100);
   assert.equal(rows.find((r) => r.title === 'Data Analyst').score, 98.3333);
 });
@@ -86,7 +88,7 @@ test('5000 случайных анкет совпадают с 2_knowledge_base.
 test('проверка ввода совпадает с VALIDATIONS', () => {
   const bad = { email: 'bad', exp_years: 70, edu_level: 'master', sal_min: -1 };
   assert.deepEqual(engine.validateProfile(bad).map((e) => e.message), [...reference.validateUser(bad)]);
-  assert.deepEqual(engine.validateProfile(CM.data.testUsers[0]), []);
+  assert.deepEqual(engine.validateProfile(kb.testUsers[0]), []);
 });
 
 // ---------------------------------------------------------------------
@@ -145,12 +147,12 @@ test('навыки: дубль по написанию, чужой синони�
 });
 test('оценка влияния: правило исключает Python Developer у Ивана', () => {
   const after = kb.clone().upsertRule(draft('has_skill = Git', 'exclude', 'Python Developer', 30));
-  const changes = CM.analysis.compareOutcomes(kb, after, CM.data.testUsers);
+  const changes = CM.analysis.compareOutcomes(kb, after, kb.testUsers);
   assert.ok(changes.some((c) => c.who === 'ivan@mail.ru' && c.title === 'Python Developer' && c.after.status === 'отсеяна'));
 });
 test('оценка влияния: синоним Python только «Питон»', () => {
   const after = kb.clone().upsertSkill('Python', ['Питон']);
-  const changes = CM.analysis.compareOutcomes(kb, after, CM.data.testUsers);
+  const changes = CM.analysis.compareOutcomes(kb, after, kb.testUsers);
   assert.ok(changes.some((c) => c.who === 'ivan@mail.ru' && c.title === 'Python Developer' && c.after.status === 'не подходит'));
 });
 test('черновик не меняет исходную базу', () => {
@@ -166,9 +168,4 @@ test('пустая база правил даёт корректный SQL', () 
   assert.ok(!/VALUES\s*;/.test(sql));
   assert.ok(sql.includes('DELETE FROM KNOWLEDGE;'));
 });
-test('журнал своей анкеты пишет usr_id NULL', () => {
-  const sql = CM.exporters.recommendationsSql(engine.recommend(CM.data.testUsers[0]).rows, null);
-  assert.ok(sql.includes('(NULL, 1, 93.3333, 1, 0, 1)'));
-});
-
 console.log(`\nПройдено: ${passed}${process.exitCode ? ', есть ошибки' : ', ошибок нет'}`);

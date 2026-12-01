@@ -1,0 +1,554 @@
+/*
+ * Стили приложения CareerMatch: главная страница, интерфейс пользователя
+ * и редактор базы знаний. Цвета заданы переменными в одном месте,
+ * контраст текста не ниже 4.5:1.
+ */
+
+/* ===== 1. Цвета (переменные) ===== */
+:root {
+  --bg: #f4f6fa;        /* фон страницы */
+  --card: #fff;         /* фон карточек */
+  --ink: #14213d;       /* основной текст */
+  --muted: #475569;     /* второстепенный текст */
+  --line: #dbe1ec;      /* рамки */
+  --blue: #1d4ed8;      /* основной акцент: кнопки, ссылки */
+  --blue2: #e0e9ff;     /* светлый акцент: активный пункт меню */
+  --green: #15803d;
+  --greenbg: #dcfce7;
+  --red: #b91c1c;
+  --redbg: #fee2e2;
+  --amber: #92400e;
+  --amberbg: #fef3c7;
+  --greybg: #f1f5f9;
+}
+
+/* ===== 2. Основа страницы ===== */
+* {
+  box-sizing: border-box; /* ширина элемента включает отступы и рамку */
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 16px 56px;
+}
+
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+h3 { font-size: 15px; margin: 14px 0 8px; }
+
+p.lead {
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ===== 3. Шапка и меню ===== */
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+header.top .brand {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+}
+
+nav.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+nav.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #334155;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+nav.site-nav a:hover {
+  background: var(--greybg);
+}
+
+nav.site-nav a[aria-current="page"] { /* текущая страница */
+  background: var(--blue2);
+  border-color: #bfd0ff;
+  color: #1e3a8a;
+}
+
+footer.site {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ===== 4. Карточки ===== */
+.card {
+  margin-bottom: 16px;
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.cards { /* сетка карточек на главной: в ряд на компьютере, столбиком на телефоне */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.cards a.card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+
+.cards a.card:hover { border-color: var(--blue); }
+.cards a.card h2 { color: var(--blue); }
+
+/* ===== 5. Поля формы ===== */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.f { /* одно поле: подпись + элемент ввода + сообщение */
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.f.narrow { flex: 0 1 150px; }
+.f.mid { flex: 0 1 200px; }
+.row.end { align-items: flex-end; } /* кнопка в одну линию с полем, а не с подписью */
+
+label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"] { /* поле с ошибкой */
+  border-color: var(--red);
+  background: #fff7f7;
+}
+
+.hint { font-size: 12px; color: var(--muted); }
+.err { font-size: 12px; color: var(--red); }
+
+/* ===== 6. Кнопки ===== */
+button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--blue);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.primary { background: var(--blue); color: #fff; }
+button.danger { border-color: var(--red); color: var(--red); }
+button.small { min-height: 32px; padding: 0 10px; font-size: 13px; }
+
+button.link {
+  min-height: auto;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  text-decoration: underline;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:focus-visible { /* рамка фокуса при работе с клавиатуры */
+  outline: 3px solid #93c5fd;
+  outline-offset: 1px;
+}
+
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ===== 7. Навыки-метки и подсказки ===== */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.chip { /* навык из справочника */
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 3px 4px 3px 10px;
+  border-radius: 999px;
+  background: var(--greenbg);
+  color: #14532d;
+  font-size: 13px;
+}
+
+.chip.unk { /* неизвестный навык */
+  background: var(--amberbg);
+  color: var(--amber);
+}
+
+.chip button { /* крестик удаления */
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.chips input {
+  flex: 1 1 140px;
+  min-height: 30px;
+  padding: 4px;
+  border: none;
+}
+
+.chips input:focus-visible { outline: none; }
+
+.sugg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.sugg button {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+/* ===== 8. Сообщения и значки ===== */
+.alert {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.alert.err { background: var(--redbg); color: #7f1d1d; }
+.alert.warn { background: var(--amberbg); color: #78350f; }
+.alert.ok { background: var(--greenbg); color: #14532d; }
+.alert.info { background: #e0f2fe; color: #0c4a6e; }
+
+.badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.b-ok { background: var(--greenbg); color: #14532d; }   /* рекомендована, «ок» */
+.b-bad { background: var(--redbg); color: #7f1d1d; }    /* отсеяна, ошибка */
+.b-no { background: var(--greybg); color: #334155; }    /* не подходит */
+.b-warn { background: var(--amberbg); color: #78350f; } /* внимание */
+.b-info { background: #e0f2fe; color: #0c4a6e; }        /* справка */
+
+.muted { color: var(--muted); font-size: 13px; }
+
+/* ===== 9. Результат подбора ===== */
+.best { /* блок «Лучше всего подходит» */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 16px;
+  border: 2px solid var(--blue);
+  border-radius: 12px;
+}
+
+.best .score { /* круг с баллом */
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.best-title { font-size: 21px; font-weight: 700; }
+
+.item { /* карточка одной профессии */
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title { font-weight: 700; }
+
+.bar { /* полоса балла */
+  position: relative;
+  height: 12px;
+  margin: 10px 0 6px;
+  border-radius: 6px;
+  background: #e2e8f0;
+}
+
+.bar i { /* закрашенная часть: балл */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 6px;
+}
+
+.bar u { /* чёрная черта: порог 40 */
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: #0f172a;
+}
+
+details { margin-top: 6px; }
+
+details summary {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+ul.tight {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+/* ===== 10. Таблицы и код ===== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: top;
+}
+
+th { color: var(--muted); font-weight: 600; }
+
+.scroll { overflow-x: auto; } /* широкая таблица прокручивается внутри, а не вся страница */
+
+code,
+.mono {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+
+pre {
+  max-height: 340px;
+  margin: 8px 0;
+  padding: 12px;
+  overflow: auto;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 12px;
+}
+
+/* ===== 11. Редактор базы знаний ===== */
+.split { /* две колонки: список правил и карточка правила */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.split > .side { flex: 1 1 300px; min-width: 0; }
+.split > .mainp { flex: 2 1 520px; min-width: 0; }
+
+.rlist { /* список правил */
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rlist button {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  width: 100%;
+  min-height: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 400;
+  text-align: left;
+}
+
+.rlist button[aria-current="true"] { /* открытое правило */
+  border-color: var(--blue);
+  background: #f5f8ff;
+}
+
+.rlist .rid { min-width: 30px; font-weight: 700; }
+
+.atom { /* одна часть условия: факт, оператор, значение */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.atom select,
+.atom input {
+  flex: 1 1 120px;
+  width: auto;
+}
+
+.atom .and {
+  width: 24px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.human { /* запись правила на естественном языке */
+  padding: 10px 12px;
+  border: 1px dashed #94a3b8;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 15px;
+}
+
+.subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.subtabs button[aria-selected="true"] {
+  background: var(--blue);
+  color: #fff;
+}
+
+.issues li { margin-bottom: 6px; }
+
+.diff-up { color: var(--green); font-weight: 600; }  /* результат улучшился */
+.diff-down { color: var(--red); font-weight: 600; }  /* результат ухудшился */
+
+.kpi { /* плитки сводки */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.kpi div {
+  flex: 1 1 120px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--greybg);
+}
+
+.kpi b { display: block; font-size: 20px; }
+
+/* ===== 12. Вспомогательные классы ===== */
+.mt { margin-top: 14px; }
+.mb { margin-bottom: 14px; }
+.m0 { margin: 0; }
+.between { justify-content: space-between; }
+.grow { flex: 1; }

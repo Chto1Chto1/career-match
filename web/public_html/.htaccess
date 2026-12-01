@@ -1,0 +1,6 @@
+# Все текстовые файлы сайта в кодировке UTF-8
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .html .css .js .json
+
+# Не показывать список файлов в папках без index.html (например, js/core)
+Options -Indexes

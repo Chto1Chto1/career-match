@@ -5,17 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Подбор профессии: CareerMatch</title>
   <meta name="description" content="Анкета, рейтинг профессий с объяснением и советы.">
-  <link rel="stylesheet" href="css/styles.css">
-  <script src="js/core/utils.js" defer></script>
-  <script src="js/core/data.js" defer></script>
-  <script src="js/core/conditions.js" defer></script>
-  <script src="js/core/knowledge-base.js" defer></script>
-  <script src="js/core/inference.js" defer></script>
-  <script src="js/core/analysis.js" defer></script>
-  <script src="js/core/storage.js" defer></script>
-  <script src="js/core/export.js" defer></script>
-  <script src="js/ui/shared.js" defer></script>
-  <script src="js/ui/user-page.js" defer></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231d4ed8'/%3E%3Cpath d='M3 12h4l3-8 4 16 3-8h4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css?v=3">
+  <script src="js/core/utils.js?v=3" defer></script>
+  <script src="js/core/config.js?v=3" defer></script>
+  <script src="js/core/conditions.js?v=3" defer></script>
+  <script src="js/core/knowledge-base.js?v=3" defer></script>
+  <script src="js/core/inference.js?v=3" defer></script>
+  <script src="js/core/analysis.js?v=3" defer></script>
+  <script src="js/core/storage.js?v=3" defer></script>
+  <script src="js/core/export.js?v=3" defer></script>
+  <script src="js/core/api.js?v=3" defer></script>
+  <script src="js/ui/shared.js?v=3" defer></script>
+  <script src="js/ui/user-page.js?v=3" defer></script>
 </head>
 <body>
   <header class="top">
@@ -30,6 +32,7 @@
   <main id="page">
       <section class="card">
         <h1>Подбор профессии</h1>
+        <div id="u-load"></div>
         <p class="lead">Заполните анкету. Система сравнит ваши навыки с требованиями профессий, применит правила базы знаний и объяснит каждый результат.</p>
         <div class="btns mb"><span class="muted">Заполнить примером:</span>
           <button type="button" class="small" data-action="preset" data-user-index="0">Иван, опыт 5 лет</button>
@@ -63,7 +66,7 @@
 
       <section class="card">
         <h2>Журнал подборов</h2>
-        <p class="muted">Каждый сохранённый подбор соответствует строкам таблицы RECOMMENDATIONS. Журнал хранится в этом браузере.</p>
+        <p class="muted">Сохранённые подборы записываются в таблицу RECOMMENDATIONS базы данных. Показаны последние 10.</p>
         <div id="u-journal"></div>
       </section>
   </main>

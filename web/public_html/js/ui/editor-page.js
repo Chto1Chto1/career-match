@@ -4,9 +4,10 @@
  *   ComparisonsPanel  - поправки к баллу;
  *   SkillsPanel       - справочник навыков и синонимов;
  *   AuditPanel        - проверка всей базы и покрытие правил;
- *   ExportPanel       - SQL, массивы JavaScript и журнал изменений.
- * Все изменения проходят через KnowledgeBaseStore.commit(): сохраняются,
- * попадают в журнал и отменяются кнопкой «Отменить последнее изменение».
+ *   ExportPanel       - резервная копия в SQL и журнал изменений.
+ * Все изменения проходят через KnowledgeBaseStore.commit(): записываются
+ * в базу данных через api.php, попадают в журнал и отменяются кнопкой
+ * «Отменить последнее изменение». Редактор доступен после входа эксперта.
  */
 (function (CM) {
   'use strict';
@@ -14,7 +15,7 @@
   const { escapeHtml } = CM.utils;
   const { FACTS, OPERATOR_SYMBOLS, tryParse, serialize, serializeConclusion, parseConclusion, describeAtom, describeScoreAction, formatScoreAction } = CM.conditions;
   const { KnowledgeAnalyzer, compareOutcomes } = CM.analysis;
-  const { qs, qsa, onAction, issuesHtml, hasErrors, hasWarnings, changesHtml, ruleText, testProfiles, download } = CM.ui;
+  const { qs, qsa, onAction, issuesHtml, hasErrors, hasWarnings, changesHtml, ruleText, errorHtml, testProfiles, download } = CM.ui;
 
   const DEFAULT_VALUE = { exp_years: '1', edu_level: 'bachelor' };
   const option = (value, label, selected) => `<option value="${escapeHtml(value)}"${selected ? ' selected' : ''}>${escapeHtml(label)}</option>`;
@@ -54,11 +55,6 @@
       this.el.atoms.addEventListener('change', (event) => this.onAtomEdit(event));
       [this.el.name, this.el.priority].forEach((input) => input.addEventListener('input', () => this.refreshDraft()));
       [this.el.kind, this.el.target].forEach((input) => input.addEventListener('change', () => this.refreshDraft()));
-      this.el.raw.addEventListener('input', () => {
-        const atoms = tryParse(this.el.raw.value);
-        if (atoms) { this.atoms = atoms; this.renderAtoms(); }
-        this.refreshDraft();
-      });
       this.open(this.kb.rules[0]?.rul_id ?? null);
     }
 
@@ -125,7 +121,9 @@
         valueControl = `<select data-index="${index}" data-part="value" aria-label="Значение">${this.kb.educationLevels.map((l) => option(l.code, l.label, l.code === atom.value)).join('')}`
           + `${codes.includes(atom.value) ? '' : option(atom.value, atom.value, true)}</select>`;
       } else if (atom.fact === 'has_skill') {
-        valueControl = `<input data-index="${index}" data-part="value" list="r-skill-list" value="${escapeHtml(atom.value)}" aria-label="Навык">`;
+        const known = this.kb.skills.some((s) => s.name === atom.value);
+        valueControl = `<select data-index="${index}" data-part="value" aria-label="Навык">${this.kb.skills.map((s) => option(s.name, s.name, s.name === atom.value)).join('')}`
+          + `${known ? '' : option(atom.value, atom.value, true)}</select>`;
       } else {
         valueControl = `<input data-index="${index}" data-part="value" type="number" step="1" min="0" max="60" value="${escapeHtml(atom.value)}" aria-label="Значение">`;
       }
@@ -136,8 +134,7 @@
     }
 
     renderAtoms() {
-      this.el.atoms.innerHTML = this.atoms.map((atom, i) => this.atomRow(atom, i)).join('')
-        + `<datalist id="r-skill-list">${this.kb.skills.map((s) => `<option value="${escapeHtml(s.name)}">`).join('')}</datalist>`;
+      this.el.atoms.innerHTML = this.atoms.map((atom, i) => this.atomRow(atom, i)).join('');
     }
 
     onAtomEdit(event) {
@@ -194,18 +191,18 @@
         + (changes.length ? changesHtml(changes) : '<p class="muted">Результаты тестовых пользователей не изменятся.</p>');
     }
 
-    save() {
+    async save() {
       const rule = this.draft();
       const issues = new KnowledgeAnalyzer(this.kb).analyzeRule(rule);
       if (hasErrors(issues)) return;
       const verb = this.currentId === null ? 'Добавлено' : 'Изменено';
-      this.editor.commit(`${verb} правило K${rule.rul_id}: ${ruleText(this.kb, rule)}`, (kb) => kb.upsertRule(rule));
+      if (!await this.editor.commit(`${verb} правило K${rule.rul_id}: ${ruleText(this.kb, rule)}`, (kb) => kb.upsertRule(rule))) return;
       this.open(rule.rul_id);
       this.el.message.innerHTML = `<div class="alert ok">Правило K${rule.rul_id} сохранено${hasWarnings(issues) ? '. Обратите внимание на замечания выше' : ''}.</div>`;
     }
 
     /** Удаление в два шага: сначала показываются последствия, затем подтверждение. */
-    remove() {
+    async remove() {
       if (this.currentId === null) return;
       const id = this.currentId;
       const changes = compareOutcomes(this.kb, this.kb.clone().removeRule(id), testProfiles(this.editor.context));
@@ -217,7 +214,7 @@
         this.el.message.innerHTML = `<div class="alert warn">Удалить правило K${id}? ${consequences} Нажмите «Подтвердить удаление» ещё раз.</div>`;
         return;
       }
-      this.editor.commit(`Удалено правило K${id}`, (kb) => kb.removeRule(id));
+      if (!await this.editor.commit(`Удалено правило K${id}`, (kb) => kb.removeRule(id))) return;
       this.open(this.kb.rules[0]?.rul_id ?? null);
       this.el.message.innerHTML = `<div class="alert ok">Правило K${id} удалено. ${consequences} Отменить можно кнопкой вверху.</div>`;
     }
@@ -289,18 +286,19 @@
       this.el.add.disabled = !filled || hasErrors(issues);
     }
 
-    add() {
+    async add() {
       const comparison = this.draft();
       if (hasErrors(new KnowledgeAnalyzer(this.kb).analyzeComparison(comparison))) return;
       const title = this.kb.profession(comparison.prof_id).title;
-      this.editor.commit(`Добавлена поправка C${comparison.rul_id} для ${title}: ${this.describe(comparison)}, ${describeScoreAction(comparison.action)}`,
+      const saved = await this.editor.commit(`Добавлена поправка C${comparison.rul_id} для ${title}: ${this.describe(comparison)}, ${describeScoreAction(comparison.action)}`,
         (kb) => kb.addComparison(comparison));
+      if (!saved) return;
       this.el.value.value = '';
       this.el.points.value = '';
       this.refreshDraft();
     }
 
-    remove(id) {
+    async remove(id) {
       if (!window.confirm(`Удалить поправку C${id}?`)) return;
       this.editor.commit(`Удалена поправка C${id}`, (kb) => kb.removeComparison(id));
     }
@@ -380,11 +378,11 @@
       this.el.save.textContent = this.kb.skillByName(name) ? 'Сохранить синонимы' : 'Добавить навык';
     }
 
-    save() {
+    async save() {
       const { name, aliases } = this.formValues();
       if (!name || hasErrors(new KnowledgeAnalyzer(this.kb).analyzeSkill(name, aliases))) return;
       const exists = Boolean(this.kb.skillByName(name));
-      this.editor.commit(exists ? `Изменены синонимы навыка ${name}` : `Добавлен навык ${name}`, (kb) => kb.upsertSkill(name, aliases));
+      if (!await this.editor.commit(exists ? `Изменены синонимы навыка ${name}` : `Добавлен навык ${name}`, (kb) => kb.upsertSkill(name, aliases))) return;
       this.fillForm('', '');
     }
 
@@ -408,7 +406,7 @@
       const analyzer = new KnowledgeAnalyzer(kb);
       const findings = analyzer.audit();
       const count = (level) => findings.filter((f) => f.level === level).length;
-      const unused = analyzer.unusedRules(CM.data.testUsers);
+      const unused = analyzer.unusedRules(kb.testUsers);
       const coverage = kb.rules.length ? Math.round((100 * (kb.rules.length - unused.length)) / kb.rules.length) : 0;
       const tile = (value, label) => `<div><b>${value}</b>${label}</div>`;
 
@@ -432,13 +430,12 @@
     constructor(editor) {
       this.editor = editor;
       this.root = qs('#sub-export');
-      this.el = { sql: qs('#x-sql'), js: qs('#x-js'), log: qs('#x-log') };
+      this.el = { sql: qs('#x-sql'), log: qs('#x-log') };
     }
 
     init() {
       onAction(this.root, {
-        'download-sql': () => download('knowledge_base_export.sql', CM.exporters.knowledgeBaseSql(this.editor.kb), 'text/plain;charset=utf-8'),
-        'download-js': () => download('knowledge_base_export.js', CM.exporters.knowledgeBaseJs(this.editor.kb), 'text/javascript;charset=utf-8')
+        'download-sql': () => download('knowledge_base_backup.sql', CM.exporters.knowledgeBaseSql(this.editor.kb), 'text/plain;charset=utf-8')
       });
       this.refresh();
     }
@@ -446,7 +443,6 @@
     refresh() {
       const { store } = this.editor.context;
       this.el.sql.textContent = CM.exporters.knowledgeBaseSql(this.editor.kb);
-      this.el.js.textContent = CM.exporters.knowledgeBaseJs(this.editor.kb);
       this.el.log.innerHTML = store.log.length
         ? `<ol>${store.log.map((entry) => `<li>${escapeHtml(entry.time)}: ${escapeHtml(entry.text)}</li>`).join('')}</ol>`
         : '<p class="muted">Изменений пока не было.</p>';
@@ -460,6 +456,12 @@
     constructor(root, context) {
       this.root = root;
       this.context = context;
+      this.started = false;
+      this.el = {
+        app: qs('#editor-app', root), login: qs('#login-card', root), loginForm: qs('#login-form', root),
+        password: qs('#login-password', root), loginMessage: qs('#login-msg', root),
+        load: qs('#editor-load', root), message: qs('#kb-msg', root), undo: qs('#kb-undo', root)
+      };
       this.panels = {
         rules: new RulesPanel(this),
         cmp: new ComparisonsPanel(this),
@@ -473,13 +475,43 @@
       return this.context.store.current;
     }
 
-    init() {
+    async init() {
+      this.el.loginForm.addEventListener('submit', (event) => { event.preventDefault(); this.login(); });
+      try {
+        const session = await this.context.api.session();
+        if (session.editor) await this.start();
+        else this.el.login.hidden = false;
+      } catch (error) {
+        this.el.load.innerHTML = errorHtml(error);
+      }
+    }
+
+    async login() {
+      this.el.loginMessage.innerHTML = '';
+      try {
+        await this.context.api.login(this.el.password.value);
+        this.el.password.value = '';
+        await this.start();
+      } catch (error) {
+        this.el.loginMessage.innerHTML = errorHtml(error);
+      }
+    }
+
+    /** Загружает базу знаний и показывает редактор (один раз после входа). */
+    async start() {
+      await this.context.store.load();
+      this.el.login.hidden = true;
+      this.el.app.hidden = false;
+      if (this.started) { this.refresh(); return; }
+      this.started = true;
+
       onAction(this.root, {
         subtab: (button) => this.showPanel(button.dataset.target),
-        undo: () => this.context.store.undo(),
+        undo: () => this.run(() => this.context.store.undo()),
         reset: () => {
-          if (window.confirm('Вернуть исходную базу знаний? Отменить можно кнопкой «Отменить последнее изменение».')) this.context.store.reset();
-        }
+          if (window.confirm('Вернуть исходную базу знаний? Отменить можно кнопкой «Отменить последнее изменение».')) this.run(() => this.context.store.reset());
+        },
+        logout: () => this.logout()
       });
       this.panels.rules.init();
       this.panels.cmp.init();
@@ -489,8 +521,31 @@
       this.refresh();
     }
 
+    async logout() {
+      await this.context.api.logout().catch(() => {});
+      this.el.app.hidden = true;
+      this.el.login.hidden = false;
+    }
+
+    /**
+     * Выполняет операцию с сервером и показывает ошибку, если она произошла.
+     * @returns {Promise<boolean>} успешно ли выполнена операция
+     */
+    async run(operation) {
+      this.el.message.innerHTML = '';
+      try {
+        await operation();
+        return true;
+      } catch (error) {
+        if (error.status === 401) await this.logout();
+        this.el.message.innerHTML = errorHtml(error);
+        this.el.message.scrollIntoView({ block: 'nearest' });
+        return false;
+      }
+    }
+
     commit(description, mutate) {
-      this.context.store.commit(description, mutate);
+      return this.run(() => this.context.store.commit(description, mutate));
     }
 
     showPanel(name) {
@@ -505,7 +560,7 @@
       this.panels.skills.refresh();
       this.panels.audit.refresh();
       this.panels.export.refresh();
-      qs('#kb-undo', this.root).disabled = !this.context.store.canUndo;
+      this.el.undo.disabled = !this.context.store.canUndo;
     }
   }
 

@@ -1,5 +1,6 @@
 /**
- * Выгрузка результатов и базы знаний: SQL для MySQL и массивы JavaScript.
+ * Резервная копия базы знаний в виде SQL-скрипта: правила, поправки и навыки.
+ * Скрипт восстанавливает эти таблицы в любой копии базы career_match.
  */
 (function (CM) {
   'use strict';
@@ -7,18 +8,7 @@
   const quote = (value) => (value == null ? 'NULL' : `'${String(value).replace(/'/g, "''")}'`);
 
   /**
-   * INSERT в журнал RECOMMENDATIONS.
-   * @param {number|null} usrId идентификатор пользователя; null для анкеты, которой нет в USERS
-   */
-  function recommendationsSql(rows, usrId) {
-    const user = usrId ?? 'NULL';
-    const values = rows.map((row) => `(${user}, ${row.profId}, ${row.score.toFixed(4)}, ${row.matched ? 1 : 0}, `
-      + `${row.filtered ? 1 : 0}, ${row.rank ?? 'NULL'})`);
-    return `INSERT INTO RECOMMENDATIONS (usr_id, prof_id, score, matched, filtered, rank_pos) VALUES\n ${values.join(',\n ')};`;
-  }
-
-  /**
-   * SQL-скрипт переноса базы знаний в базу данных.
+   * SQL-скрипт базы знаний.
    * KNOWLEDGE и COMPARISONS перезаполняются; SKILLS обновляется без удаления,
    * потому что на навыки ссылается таблица REQUIREMENTS.
    */
@@ -42,14 +32,5 @@
     return `${parts.join('\n')}\n`;
   }
 
-  /** Массивы для замены в файле 2_knowledge_base.js. */
-  function knowledgeBaseJs(kb) {
-    const block = (name, value) => `const ${name} = ${JSON.stringify(value, null, 2)};`;
-    return ['// Скопируйте вместо одноимённых массивов в 2_knowledge_base.js',
-      block('SKILLS', kb.skills.map(({ skl_id, name, aliases }) => ({ skl_id, name, aliases }))),
-      block('COMPARISONS', kb.comparisons),
-      block('KNOWLEDGE', kb.rules), ''].join('\n\n');
-  }
-
-  CM.exporters = Object.freeze({ recommendationsSql, knowledgeBaseSql, knowledgeBaseJs });
+  CM.exporters = Object.freeze({ knowledgeBaseSql });
 })(globalThis.CareerMatch);

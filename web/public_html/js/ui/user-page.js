@@ -1,13 +1,15 @@
 /**
  * Страница «Подбор профессии»: анкета, проверка ввода, навыки с подсказками,
  * результат с объяснением, анализ «что если» и журнал подборов.
+ * База знаний загружается с сервера, результат подбора записывается
+ * в таблицу RECOMMENDATIONS базы данных.
  */
 (function (CM) {
   'use strict';
 
   const { escapeHtml, formatNumber, formatMoney, normalizeToken, splitList, plural, findClosest } = CM.utils;
   const { describeAtom, describeScoreAction } = CM.conditions;
-  const { qs, onAction, STATUS_STYLE } = CM.ui;
+  const { qs, onAction, STATUS_STYLE, errorHtml } = CM.ui;
   const { InferenceEngine } = CM;
 
   const FIELDS = [
@@ -28,7 +30,7 @@
         form: qs('#u-form', root), skillInput: qs('#u-skill-in', root), chips: qs('#u-chips', root),
         suggestions: qs('#u-sugg', root), status: qs('#u-status', root), result: qs('#u-result', root),
         best: qs('#u-best', root), advice: qs('#u-advice', root), list: qs('#u-list', root),
-        saved: qs('#u-saved', root), journal: qs('#u-journal', root)
+        saved: qs('#u-saved', root), journal: qs('#u-journal', root), load: qs('#u-load', root)
       };
     }
 
@@ -36,15 +38,21 @@
       return this.context.store.current;
     }
 
-    init() {
+    async init() {
+      try {
+        await this.context.store.load();
+      } catch (error) {
+        this.el.load.innerHTML = errorHtml(error);
+        this.el.form.querySelectorAll('button, input, select').forEach((control) => { control.disabled = true; });
+        return;
+      }
       onAction(this.root, {
         preset: (button) => this.fillPreset(Number(button.dataset.userIndex)),
         clear: () => this.clearForm(),
         'remove-skill': (button) => this.removeSkill(Number(button.dataset.index)),
         'replace-skill': (button) => this.replaceSkill(button.dataset.from, button.dataset.to),
         'add-skill': (button) => this.addSkills(button.dataset.term, { focus: true }),
-        save: () => this.saveToJournal(),
-        'clear-journal': () => this.clearJournal()
+        save: (button) => this.saveToJournal(button)
       });
 
       this.el.form.addEventListener('submit', (event) => { event.preventDefault(); this.run(); });
@@ -104,7 +112,8 @@
     }
 
     fillPreset(index) {
-      const user = CM.data.testUsers[index];
+      const user = this.kb.testUsers[index];
+      if (!user) return;
       qs('#u-email', this.root).value = user.email;
       qs('#u-exp', this.root).value = user.exp_years;
       qs('#u-edu', this.root).value = user.edu_level;
@@ -307,37 +316,36 @@
 
     // ---------- журнал ----------
 
-    saveToJournal() {
+    /** Записывает результат подбора в таблицу RECOMMENDATIONS. */
+    async saveToJournal(button) {
       if (!this.lastRun) return;
-      const { profile, result } = this.lastRun;
-      const top = result.rows.find((r) => r.rank === 1);
-      this.context.journal.add({
-        who: profile.email || 'без email',
-        top: top ? top.title : 'нет подходящих',
-        count: result.rows.filter((r) => r.rank !== null).length,
-        sql: CM.exporters.recommendationsSql(result.rows, this.presetUserId)
-      });
-      this.renderJournal();
-      this.el.saved.textContent = 'Сохранено.';
+      button.disabled = true;
+      this.el.saved.textContent = 'Сохраняю...';
+      try {
+        const { saved } = await this.context.api.saveRecommendations(this.presetUserId, this.lastRun.result.rows);
+        this.el.saved.textContent = `Записано в таблицу RECOMMENDATIONS: ${saved} ${plural(saved, ['строка', 'строки', 'строк'])}.`;
+        await this.renderJournal();
+      } catch (error) {
+        this.el.saved.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
     }
 
-    clearJournal() {
-      if (!window.confirm('Очистить журнал подборов?')) return;
-      this.context.journal.clear();
-      this.renderJournal();
-    }
-
-    renderJournal() {
-      const entries = this.context.journal.entries();
-      if (!entries.length) {
+    async renderJournal() {
+      let runs;
+      try {
+        ({ runs } = await this.context.api.journal());
+      } catch (error) {
+        this.el.journal.innerHTML = errorHtml(error);
+        return;
+      }
+      if (!runs.length) {
         this.el.journal.innerHTML = '<p class="muted">Пока пусто.</p>';
         return;
       }
-      const rows = [...entries].reverse()
-        .map((e) => `<tr><td>${escapeHtml(e.time)}</td><td>${escapeHtml(e.who)}</td><td>${escapeHtml(e.top)}</td><td>${e.count}</td></tr>`).join('');
-      this.el.journal.innerHTML = `<div class="scroll"><table><tr><th>Когда</th><th>Пользователь</th><th>Лучшая профессия</th><th>Подходящих</th></tr>${rows}</table></div>`
-        + `<details><summary>SQL для таблицы RECOMMENDATIONS (последний подбор)</summary><pre>${escapeHtml(entries.at(-1).sql)}</pre></details>`
-        + '<div class="btns mt"><button type="button" class="small danger" data-action="clear-journal">Очистить журнал</button></div>';
+      const rows = runs.map((run) => `<tr><td>${escapeHtml(run.time)}</td><td>${escapeHtml(run.who)}</td><td>${escapeHtml(run.top)}</td><td>${run.count}</td></tr>`).join('');
+      this.el.journal.innerHTML = `<div class="scroll"><table><tr><th>Когда</th><th>Пользователь</th><th>Лучшая профессия</th><th>Подходящих</th></tr>${rows}</table></div>`;
     }
   }
 

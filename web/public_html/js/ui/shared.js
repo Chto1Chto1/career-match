@@ -70,17 +70,24 @@
     return `ЕСЛИ ${atoms.map((a) => describeAtom(a, (code) => kb.educationLabel(code))).join(' И ')} ТО ${action} ${target}`;
   }
 
-  /** Общий контекст страниц: одно хранилище и одна база знаний на сайт. */
+  /** Общий контекст страниц: клиент сервера, хранилище браузера и база знаний. */
   function createContext() {
+    const api = new CM.api.ApiClient('api.php');
     const storage = new CM.storage.SafeStorage('career-match');
-    const store = new CM.storage.KnowledgeBaseStore(storage, CM.data);
+    const store = new CM.storage.KnowledgeBaseStore(api, storage);
     store.watchOtherTabs();
-    return { storage, store, journal: new CM.storage.RecommendationJournal(storage) };
+    return { api, storage, store };
   }
 
-  /** Профили для оценки влияния: тестовые пользователи и последняя анкета. */
+  /** Сообщение об ошибке сервера, со списком ошибок проверки, если они есть. */
+  function errorHtml(error) {
+    const details = error.details?.length ? `<ul class="tight">${error.details.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul>` : '';
+    return `<div class="alert err">${escapeHtml(error.message || 'Неизвестная ошибка')}${details}</div>`;
+  }
+
+  /** Профили для оценки влияния: тестовые пользователи из базы данных и последняя анкета. */
   function testProfiles(context) {
-    const profiles = [...CM.data.testUsers];
+    const profiles = [...context.store.current.testUsers];
     const last = context.storage.read('lastProfile');
     if (last?.skills) profiles.push({ ...last, usr_id: 0, email: 'анкета со страницы подбора' });
     return profiles;
@@ -97,6 +104,6 @@
 
   CM.ui = Object.freeze({
     qs, qsa, onAction, issueBadge, issuesHtml, hasErrors, hasWarnings, changesHtml,
-    STATUS_STYLE, ruleText, createContext, testProfiles, download
+    STATUS_STYLE, ruleText, createContext, errorHtml, testProfiles, download
   });
 })(globalThis.CareerMatch);

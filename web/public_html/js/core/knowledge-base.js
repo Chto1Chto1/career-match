@@ -4,8 +4,9 @@
  * с экземпляром KnowledgeBase, а не с глобальными массивами: черновик
  * изменения проверяется на копии, исходная база не затрагивается.
  *
- * Редактируются правила, поправки и справочник навыков; профессии,
- * требования и правила проверки ввода только читаются.
+ * Данные приходят из базы данных через api.php. Редактируются правила,
+ * поправки и справочник навыков; профессии, требования, правила проверки
+ * ввода и тестовые пользователи только читаются.
  */
 (function (CM) {
   'use strict';
@@ -13,29 +14,23 @@
   const { deepClone, normalizeToken, splitList } = CM.utils;
   const { parseConclusion } = CM.conditions;
 
-  const EDITABLE_PARTS = ['skills', 'comparisons', 'rules'];
-
   class KnowledgeBase {
     constructor(parts) {
-      this.config = parts.config;
-      this.educationLevels = parts.educationLevels;
+      this.config = CM.config.model;
+      this.educationLevels = CM.config.educationLevels;
       this.professions = parts.professions;
       this.requirements = parts.requirements;
       this.validations = parts.validations;
+      this.testUsers = parts.testUsers ?? [];
       this.skills = deepClone(parts.skills);
       this.comparisons = deepClone(parts.comparisons);
       this.rules = deepClone(parts.rules);
       this.skillIndex = null;
     }
 
-    static fromData(data) {
-      return new KnowledgeBase(data);
-    }
-
-    /** Восстановление сохранённых изменений поверх исходных данных. */
-    static fromSnapshot(data, snapshot) {
-      const valid = snapshot && EDITABLE_PARTS.every((key) => Array.isArray(snapshot[key]));
-      return new KnowledgeBase(valid ? { ...data, ...snapshot } : data);
+    /** База знаний из ответа сервера api.php?action=knowledge. */
+    static fromServer(payload) {
+      return new KnowledgeBase(payload);
     }
 
     /** Редактируемая часть базы для сохранения и отмены. */
